@@ -160,9 +160,9 @@ def jerk_stats(actions, update_step, window=8):
 
 
 def render_robot_cards(root, report_dir):
-    """Each results/r1_demo*/ dir -> card with replan vs rd players + jerk."""
+    """Each results/r1_demo*/r1_sweep*/ dir -> card with players + jerk."""
     cards = []
-    for d in sorted(glob.glob(os.path.join(root, "r1_demo*"))):
+    for d in sorted(glob.glob(os.path.join(root, "r1_*"))):
         if not os.path.isdir(d):
             continue
         vids, stats, meta = {}, {}, {}

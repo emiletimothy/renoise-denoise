@@ -1,5 +1,5 @@
 <!doctype html><meta charset=utf-8>
-<title>RD experiments</title><style>
+<title>RD experiment results</title><style>
 :root{--bg:#14161a;--card:#1d2127;--ink:#dfe3e8;--dim:#8a919c;--line:#2a2f38}
 *{box-sizing:border-box}body{background:var(--bg);color:var(--ink);
 font:14px/1.5 -apple-system,"SF Mono",Menlo,monospace;margin:0;padding:24px}
@@ -46,7 +46,7 @@ cursor:pointer}
 .robots{display:flex;gap:16px;flex-wrap:wrap}
 .robot{flex:1;min-width:280px}
 </style>
-<h1>RD experiments</h1>
+<h1>RD experiment results</h1>
 <div id="sub">685 language groups (200 shown) · 36 video groups · from results</div>
 <div id="tabbar">
 <button data-tab="video" onclick="showTab('video')">Video
@@ -9863,6 +9863,38 @@ cursor:pointer}
 <div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd</span>
 <span class="badge dim">mean ‖Δa‖ 8.738</span><span class="badge dim">max near-update 36.992</span>
 </div><video src="r1_demo_v100/rd.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_sweep_h200</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.517</span><span class="badge dim">max near-update 46.294</span>
+</div><video src="r1_sweep_h200/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 12.293</span><span class="badge dim">max near-update 36.991</span>
+</div><video src="r1_sweep_h200/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 11.825</span><span class="badge dim">max near-update 36.994</span>
+</div><video src="r1_sweep_h200/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 8.738</span><span class="badge dim">max near-update 36.994</span>
+</div><video src="r1_sweep_h200/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 8.731</span><span class="badge dim">max near-update 36.994</span>
+</div><video src="r1_sweep_h200/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_sweep_v100</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.517</span><span class="badge dim">max near-update 46.294</span>
+</div><video src="r1_sweep_v100/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 12.293</span><span class="badge dim">max near-update 36.992</span>
+</div><video src="r1_sweep_v100/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 11.825</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_sweep_v100/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 8.738</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_sweep_v100/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 8.731</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_sweep_v100/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
 </div></div>
 </div>
 <script>
