@@ -363,6 +363,32 @@ def main():
                 f'<video src="{esc(rel)}" controls muted loop '
                 f'preload="metadata"></video></div>')
 
+    # tradeoff figures: s-grid frame strips + synced triptychs
+    fig_dir = os.path.join(root, "figures")
+    if os.path.isdir(fig_dir):
+        order = ["v_t3_tiger", "v_t4_forest2desert", "v_t2_snow", "v_t2_noir",
+                 "v_t4_cat2space"]
+        grids = sorted(glob.glob(os.path.join(fig_dir, "grid_*.png")),
+                       key=lambda p: next(
+                           (i for i, k in enumerate(order) if k in p), 99))
+        vid_cards.insert(0,
+            '<h2 style="color:#8a919c;font-size:14px">'
+            'RD TRADEOFF — rows: frames over time · '
+            'cols: source | s=.8 .6 .4 .2 | regen | swap</h2>')
+        for g in grids:
+            rel = os.path.relpath(g, report_dir)
+            tri = g.replace("grid_", "triptych_").replace(".png", ".mp4")
+            tri_h = (f'<video src="{esc(os.path.relpath(tri, report_dir))}" '
+                     f'controls muted loop preload="metadata" '
+                     f'style="width:100%"></video>') \
+                if os.path.exists(tri) else ""
+            vid_cards.insert(1, f'<div class="card">'
+                f'<a href="{esc(rel)}"><img loading="lazy" src="{esc(rel)}" '
+                f'style="width:100%"></a>{tri_h}</div>')
+        vid_cards.insert(1 + len(grids),
+            '<h2 style="color:#8a919c;font-size:14px;margin-top:28px">'
+            'EXPERIMENT CARDS</h2>')
+
     exp_opts = '<option value="">all experiments</option>' + "".join(
         f'<option>{e}</option>' for e in exps)
     default_tab = "video" if vid_cards else "lang"

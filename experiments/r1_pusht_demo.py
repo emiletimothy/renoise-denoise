@@ -155,21 +155,44 @@ def make_env(env_name, seed):
     raise ValueError(env_name)
 
 
-def disturb(env_name, env, rng, impulse):
-    """Kick the manipulated object with a random-direction impulse."""
+def disturb(env_name, env, rng, impulse, mode="kick"):
+    """kick: random-direction velocity impulse on the object.
+    relocate: teleport the goal — the target for blockpush, the object
+    otherwise — a true condition update the plan must reroute around.
+    """
     ang = rng.uniform(0, 2 * np.pi)
     v = np.array([np.cos(ang), np.sin(ang)]) * impulse
-    if env_name == "pusht":
-        env.block.velocity = tuple(v.tolist())
-    elif env_name == "blockpush":
-        env._pybullet_client.resetBaseVelocity(
-            env._block_ids[0], linearVelocity=[v[0], v[1], 0.0],
-            angularVelocity=[0.0, 0.0, 0.0])
-    elif env_name == "lift":
-        sim = env.env.env.sim  # wrapper -> EnvRobosuite -> robosuite env
-        addr = sim.model.get_joint_qvel_addr("cube_joint0")
-        sim.data.qvel[addr:addr + 3] = (v[0], v[1], 0.0)
-        sim.forward()
+    if mode == "kick":
+        if env_name == "pusht":
+            env.block.velocity = tuple(v.tolist())
+        elif env_name == "blockpush":
+            env._pybullet_client.resetBaseVelocity(
+                env._block_ids[0], linearVelocity=[v[0], v[1], 0.0],
+                angularVelocity=[0.0, 0.0, 0.0])
+        elif env_name == "lift":
+            sim = env.env.env.sim
+            addr = sim.model.get_joint_qvel_addr("cube_joint0")
+            sim.data.qvel[addr:addr + 3] = (v[0], v[1], 0.0)
+            sim.forward()
+    elif mode == "relocate":
+        # displace the goal/object by `impulse` units in a random direction
+        if env_name == "pusht":
+            env.block.position = tuple(
+                (np.array(env.block.position) + v).tolist())
+        elif env_name == "blockpush":
+            tx, ty, tz = env._pybullet_client.getBasePositionAndOrientation(
+                env._target_ids[0])[0]
+            env._pybullet_client.resetBasePositionAndOrientation(
+                env._target_ids[0], [tx + v[0], ty + v[1], tz],
+                [0, 0, 0, 1])
+        elif env_name == "lift":
+            sim = env.env.env.sim
+            addr = sim.model.get_joint_qpos_addr("cube_joint0")
+            sim.data.qpos[addr] += v[0]
+            sim.data.qpos[addr + 1] += v[1]
+            sim.forward()
+    else:
+        raise ValueError(mode)
 
 
 def get_obs(env_name, raw, Do, obs_eef_target=True):
@@ -231,7 +254,8 @@ def load_policy(ckpt_path, device):
 
 
 def rollout(policy, env_name, seed, impulse, update_step, arm, s,
-            max_steps, device, video_path, obs_eef_target, fps=10):
+            max_steps, device, video_path, obs_eef_target, mode="kick",
+            fps=10):
     """Roll out the policy. At ``update_step`` the object is kicked.
 
     replan: vanilla loop — exhausted chunks are regenerated from scratch.
@@ -257,7 +281,7 @@ def rollout(policy, env_name, seed, impulse, update_step, arm, s,
     t = 0
     while not done and t < max_steps:
         if t == update_step:
-            disturb(env_name, env, rng, impulse)
+            disturb(env_name, env, rng, impulse, mode)
             if arm == "rd" and pending is not None and \
                     pending[1] < pending[0].shape[1]:
                 remaining = pending[0][:, pending[1]:]
@@ -300,6 +324,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--env", default="pusht",
                     choices=["pusht", "blockpush", "lift"])
+    ap.add_argument("--disturb", default="kick",
+                    choices=["kick", "relocate"],
+                    help="kick: velocity impulse; relocate: displace the "
+                         "goal/object by `impulse` units (condition update)")
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--update-step", type=int, default=60)
     ap.add_argument("--s", type=float, default=0.6)
@@ -336,7 +364,9 @@ def main():
         pass
 
     for seed, impulse in cells:
-        tag = f"r1_{args.env}_seed{seed}__imp{impulse:g}"
+        tag = (f"r1_{args.env}_{args.disturb}_seed{seed}__imp{impulse:g}"
+               if args.disturb != "kick" else
+               f"r1_{args.env}_seed{seed}__imp{impulse:g}")
         out_dir = os.path.join(args.out, tag)
         os.makedirs(out_dir, exist_ok=True)
         base = dict(env=args.env, seed=seed, impulse=impulse,
@@ -346,7 +376,7 @@ def main():
         vid = os.path.join(out_dir, "replan.mp4")
         res = rollout(policy, args.env, seed, impulse, args.update_step,
                       "replan", 0.0, args.max_steps, args.device, vid,
-                      obs_eef_target)
+                      obs_eef_target, args.disturb)
         with open(os.path.join(out_dir, "replan.json"), "w") as f:
             json.dump(dict(base, arm="replan", s=0.0, **res), f)
         print(f"{tag}/replan: {res['steps']} steps "
@@ -357,7 +387,7 @@ def main():
             vid = os.path.join(out_dir, f"{arm}.mp4")
             res = rollout(policy, args.env, seed, impulse, args.update_step,
                           "rd", s, args.max_steps, args.device, vid,
-                          obs_eef_target)
+                          obs_eef_target, args.disturb)
             with open(os.path.join(out_dir, f"{arm}.json"), "w") as f:
                 json.dump(dict(base, arm="rd", s=s, **res), f)
             print(f"{tag}/{arm}: {res['steps']} steps "

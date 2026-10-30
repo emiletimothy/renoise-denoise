@@ -9482,7 +9482,7 @@ cursor:pointer}
 </div></div></div>
 </div>
 <div id="tab-video" class="tab">
-<div class="card" data-exp="v1_rd_curve" data-arms="rd swap" data-tier="3"><div class="card-head"><span class="src-label">SOURCE</span><span class="pair">A house cat walking through a flower garden, close-up tracking shot <em>tier 3</em></span></div><div class="cols"><div class="src">
+<h2 style="color:#8a919c;font-size:14px">RD TRADEOFF — rows: frames over time · cols: source | s=.8 .6 .4 .2 | regen | swap</h2><div class="card"><a href="figures/grid_forest_path__v_t2_watercolor.png"><img loading="lazy" src="figures/grid_forest_path__v_t2_watercolor.png" style="width:100%"></a><video src="figures/triptych_forest_path__v_t2_watercolor.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><div class="card"><a href="figures/grid_meadow_hiker__v_t3_hiker2sprint.png"><img loading="lazy" src="figures/grid_meadow_hiker__v_t3_hiker2sprint.png" style="width:100%"></a><video src="figures/triptych_meadow_hiker__v_t3_hiker2sprint.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><div class="card"><a href="figures/grid_drone_sky__v_t3_drone2bird.png"><img loading="lazy" src="figures/grid_drone_sky__v_t3_drone2bird.png" style="width:100%"></a><video src="figures/triptych_drone_sky__v_t3_drone2bird.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><div class="card"><a href="figures/grid_sailboat_lake__v_t3_submarine.png"><img loading="lazy" src="figures/grid_sailboat_lake__v_t3_submarine.png" style="width:100%"></a><video src="figures/triptych_sailboat_lake__v_t3_submarine.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><div class="card"><a href="figures/grid_dog_beach__v_t2_robotdog.png"><img loading="lazy" src="figures/grid_dog_beach__v_t2_robotdog.png" style="width:100%"></a><video src="figures/triptych_dog_beach__v_t2_robotdog.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><div class="card"><a href="figures/grid_cat_garden__v_t4_cat2space.png"><img loading="lazy" src="figures/grid_cat_garden__v_t4_cat2space.png" style="width:100%"></a><video src="figures/triptych_cat_garden__v_t4_cat2space.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><div class="card"><a href="figures/grid_city_walk__v_t2_noir.png"><img loading="lazy" src="figures/grid_city_walk__v_t2_noir.png" style="width:100%"></a><video src="figures/triptych_city_walk__v_t2_noir.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><div class="card"><a href="figures/grid_meadow_hiker__v_t2_snow.png"><img loading="lazy" src="figures/grid_meadow_hiker__v_t2_snow.png" style="width:100%"></a><video src="figures/triptych_meadow_hiker__v_t2_snow.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><div class="card"><a href="figures/grid_forest_path__v_t4_forest2desert.png"><img loading="lazy" src="figures/grid_forest_path__v_t4_forest2desert.png" style="width:100%"></a><video src="figures/triptych_forest_path__v_t4_forest2desert.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><div class="card"><a href="figures/grid_cat_garden__v_t3_tiger.png"><img loading="lazy" src="figures/grid_cat_garden__v_t3_tiger.png" style="width:100%"></a><video src="figures/triptych_cat_garden__v_t3_tiger.mp4" controls muted loop preload="metadata" style="width:100%"></video></div><h2 style="color:#8a919c;font-size:14px;margin-top:28px">EXPERIMENT CARDS</h2><div class="card" data-exp="v1_rd_curve" data-arms="rd swap" data-tier="3"><div class="card-head"><span class="src-label">SOURCE</span><span class="pair">A house cat walking through a flower garden, close-up tracking shot <em>tier 3</em></span></div><div class="cols"><div class="src">
 <video src="source_videos/cat_garden.mp4" controls muted loop preload="metadata"></video>
 <p class="cap">cat_garden.mp4</p>
 </div><div class="outs vids">
@@ -9863,6 +9863,390 @@ cursor:pointer}
 <div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd</span>
 <span class="badge dim">mean ‖Δa‖ 8.738</span><span class="badge dim">max near-update 36.992</span>
 </div><video src="r1_demo_v100/rd.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100000__imp120</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.517</span><span class="badge dim">max near-update 46.294</span>
+</div><video src="r1_pusht_seed100000__imp120/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 12.293</span><span class="badge dim">max near-update 36.992</span>
+</div><video src="r1_pusht_seed100000__imp120/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 11.825</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp120/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 8.738</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp120/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 8.731</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp120/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100000__imp200</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.662</span><span class="badge dim">max near-update 46.294</span>
+</div><video src="r1_pusht_seed100000__imp200/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 9.607</span><span class="badge dim">max near-update 36.992</span>
+</div><video src="r1_pusht_seed100000__imp200/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 11.943</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp200/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 9.706</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp200/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 8.645</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp200/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100000__imp40</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.369</span><span class="badge dim">max near-update 46.294</span>
+</div><video src="r1_pusht_seed100000__imp40/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 10.891</span><span class="badge dim">max near-update 36.992</span>
+</div><video src="r1_pusht_seed100000__imp40/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 12.618</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp40/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 11.910</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp40/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 9.879</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp40/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100000__imp80</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.471</span><span class="badge dim">max near-update 46.294</span>
+</div><video src="r1_pusht_seed100000__imp80/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 9.815</span><span class="badge dim">max near-update 36.992</span>
+</div><video src="r1_pusht_seed100000__imp80/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 11.938</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp80/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 8.605</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp80/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 8.526</span><span class="badge dim">max near-update 36.993</span>
+</div><video src="r1_pusht_seed100000__imp80/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100001__imp120</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 9.805</span><span class="badge dim">max near-update 3.461</span>
+</div><video src="r1_pusht_seed100001__imp120/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 4.848</span><span class="badge dim">max near-update 25.862</span>
+</div><video src="r1_pusht_seed100001__imp120/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 4.604</span><span class="badge dim">max near-update 4.171</span>
+</div><video src="r1_pusht_seed100001__imp120/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 4.498</span><span class="badge dim">max near-update 7.800</span>
+</div><video src="r1_pusht_seed100001__imp120/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 4.768</span><span class="badge dim">max near-update 15.324</span>
+</div><video src="r1_pusht_seed100001__imp120/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100001__imp200</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 8.287</span><span class="badge dim">max near-update 3.478</span>
+</div><video src="r1_pusht_seed100001__imp200/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 6.932</span><span class="badge dim">max near-update 25.862</span>
+</div><video src="r1_pusht_seed100001__imp200/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 6.634</span><span class="badge dim">max near-update 4.171</span>
+</div><video src="r1_pusht_seed100001__imp200/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 7.283</span><span class="badge dim">max near-update 7.800</span>
+</div><video src="r1_pusht_seed100001__imp200/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 6.837</span><span class="badge dim">max near-update 15.324</span>
+</div><video src="r1_pusht_seed100001__imp200/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100001__imp40</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 11.826</span><span class="badge dim">max near-update 3.488</span>
+</div><video src="r1_pusht_seed100001__imp40/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 10.713</span><span class="badge dim">max near-update 25.862</span>
+</div><video src="r1_pusht_seed100001__imp40/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 4.808</span><span class="badge dim">max near-update 4.171</span>
+</div><video src="r1_pusht_seed100001__imp40/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 5.087</span><span class="badge dim">max near-update 7.800</span>
+</div><video src="r1_pusht_seed100001__imp40/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 8.047</span><span class="badge dim">max near-update 15.324</span>
+</div><video src="r1_pusht_seed100001__imp40/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100001__imp80</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 11.072</span><span class="badge dim">max near-update 3.468</span>
+</div><video src="r1_pusht_seed100001__imp80/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 4.795</span><span class="badge dim">max near-update 25.862</span>
+</div><video src="r1_pusht_seed100001__imp80/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 4.643</span><span class="badge dim">max near-update 4.171</span>
+</div><video src="r1_pusht_seed100001__imp80/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 5.605</span><span class="badge dim">max near-update 7.800</span>
+</div><video src="r1_pusht_seed100001__imp80/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 4.826</span><span class="badge dim">max near-update 15.324</span>
+</div><video src="r1_pusht_seed100001__imp80/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100002__imp120</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 10.638</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp120/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 9.258</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp120/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 10.934</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp120/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 10.159</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp120/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 10.479</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp120/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100002__imp200</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 10.670</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp200/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 8.570</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp200/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 10.733</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp200/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 10.423</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp200/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 10.468</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp200/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100002__imp40</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 10.650</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp40/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 10.233</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp40/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 10.859</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp40/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 10.438</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp40/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 10.311</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp40/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100002__imp80</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 10.681</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp80/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 9.768</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp80/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 10.987</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp80/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 10.298</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp80/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 10.369</span><span class="badge dim">max near-update 27.405</span>
+</div><video src="r1_pusht_seed100002__imp80/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100003__imp120</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 10.546</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp120/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 9.905</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp120/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 13.342</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp120/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 13.803</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp120/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 13.074</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp120/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100003__imp200</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 10.768</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp200/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 11.215</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp200/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 13.215</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp200/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 13.912</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp200/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 13.065</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp200/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100003__imp40</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.391</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp40/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 13.066</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp40/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 13.341</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp40/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 13.102</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp40/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 12.962</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp40/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100003__imp80</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.027</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp80/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 11.146</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp80/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 13.345</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp80/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 13.151</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp80/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 13.072</span><span class="badge dim">max near-update 12.793</span>
+</div><video src="r1_pusht_seed100003__imp80/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100004__imp120</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.889</span><span class="badge dim">max near-update 40.350</span>
+</div><video src="r1_pusht_seed100004__imp120/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 8.636</span><span class="badge dim">max near-update 44.444</span>
+</div><video src="r1_pusht_seed100004__imp120/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 9.989</span><span class="badge dim">max near-update 41.398</span>
+</div><video src="r1_pusht_seed100004__imp120/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 11.028</span><span class="badge dim">max near-update 41.775</span>
+</div><video src="r1_pusht_seed100004__imp120/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 14.011</span><span class="badge dim">max near-update 43.042</span>
+</div><video src="r1_pusht_seed100004__imp120/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100004__imp200</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 8.316</span><span class="badge dim">max near-update 40.350</span>
+</div><video src="r1_pusht_seed100004__imp200/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 10.141</span><span class="badge dim">max near-update 44.444</span>
+</div><video src="r1_pusht_seed100004__imp200/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 11.900</span><span class="badge dim">max near-update 41.398</span>
+</div><video src="r1_pusht_seed100004__imp200/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 10.796</span><span class="badge dim">max near-update 41.775</span>
+</div><video src="r1_pusht_seed100004__imp200/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 12.293</span><span class="badge dim">max near-update 43.042</span>
+</div><video src="r1_pusht_seed100004__imp200/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100004__imp40</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 12.354</span><span class="badge dim">max near-update 40.350</span>
+</div><video src="r1_pusht_seed100004__imp40/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 10.750</span><span class="badge dim">max near-update 44.444</span>
+</div><video src="r1_pusht_seed100004__imp40/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 11.525</span><span class="badge dim">max near-update 41.398</span>
+</div><video src="r1_pusht_seed100004__imp40/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 13.237</span><span class="badge dim">max near-update 41.775</span>
+</div><video src="r1_pusht_seed100004__imp40/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 12.258</span><span class="badge dim">max near-update 43.042</span>
+</div><video src="r1_pusht_seed100004__imp40/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100004__imp80</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 13.212</span><span class="badge dim">max near-update 40.350</span>
+</div><video src="r1_pusht_seed100004__imp80/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 13.215</span><span class="badge dim">max near-update 44.444</span>
+</div><video src="r1_pusht_seed100004__imp80/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 10.504</span><span class="badge dim">max near-update 41.398</span>
+</div><video src="r1_pusht_seed100004__imp80/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 12.273</span><span class="badge dim">max near-update 41.775</span>
+</div><video src="r1_pusht_seed100004__imp80/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 12.623</span><span class="badge dim">max near-update 43.042</span>
+</div><video src="r1_pusht_seed100004__imp80/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100005__imp120</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 6.762</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp120/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 7.843</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp120/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 7.946</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp120/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 7.688</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp120/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 7.968</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp120/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100005__imp200</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 7.771</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp200/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 7.800</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp200/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 7.906</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp200/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 11.353</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp200/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 7.930</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp200/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100005__imp40</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 7.477</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp40/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 7.890</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp40/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 8.814</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp40/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 10.551</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp40/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 8.014</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp40/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
+</div></div><div class="card"><div class="card-head"><span class="src-label">r1_pusht_seed100005__imp80</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
+<span class="badge dim">mean ‖Δa‖ 7.393</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp80/replan.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s20</span>
+<span class="badge dim">mean ‖Δa‖ 7.866</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp80/rd_s20.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s40</span>
+<span class="badge dim">mean ‖Δa‖ 7.924</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp80/rd_s40.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s60</span>
+<span class="badge dim">mean ‖Δa‖ 8.693</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp80/rd_s60.mp4" controls muted loop preload="metadata"></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">rd s80</span>
+<span class="badge dim">mean ‖Δa‖ 7.990</span><span class="badge dim">max near-update 12.803</span>
+</div><video src="r1_pusht_seed100005__imp80/rd_s80.mp4" controls muted loop preload="metadata"></video></div>
 </div></div><div class="card"><div class="card-head"><span class="src-label">r1_sweep_h200</span><span class="pair">PushT disturbance @step 60 · RD s-sweep</span></div><div class="robots">
 <div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span>
 <span class="badge dim">mean ‖Δa‖ 12.517</span><span class="badge dim">max near-update 46.294</span>

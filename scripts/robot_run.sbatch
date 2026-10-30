@@ -44,7 +44,8 @@ fi
 
 # per-env heavier deps (kept out of the base venv)
 if [[ "$ARGS" == *"--env blockpush"* ]]; then
-  python -c "import pybullet" 2>/dev/null || pip install -q pybullet
+  python -c "import pybullet, absl" 2>/dev/null || \
+    pip install -q pybullet absl-py
   if [ ! -f third_party/py/envs/assets/block2.urdf ]; then
     # URDF assets are vendored in BET's envs/assets (upstream third_party)
     mkdir -p third_party/py/envs/assets \
@@ -59,6 +60,8 @@ if [[ "$ARGS" == *"--env blockpush"* ]]; then
   fi
 fi
 if [[ "$ARGS" == *"--env lift"* ]]; then
+  # osmesa headers are absent; EGL ships with the nvidia driver
+  export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
   python -c "import robomimic, robosuite" 2>/dev/null || {
     pip install -q free-mujoco-py==2.1.6
     pip install -q "robosuite @ https://github.com/cheng-chi/robosuite/archive/277ab9588ad7a4f4b55cf75508b44aa67ec171f0.tar.gz"
