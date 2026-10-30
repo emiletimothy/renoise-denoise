@@ -1,17 +1,22 @@
-"""R-demo: PushT rollout with a mid-episode disturbance.
+"""RD robotics: mid-episode disturbance -> fresh replan vs plan continuation.
 
-Arm A (replan): at step T_UPDATE the block is shoved; the policy replans
-fresh (full-noise chunk) every n_action_steps — standard diffusion policy.
+Envs (--env):
+  pusht      PushTKeypointsEnv — 2-D pusher, 20-dim keypoint obs, 2-dim act.
+  blockpush  BlockPushMultimodal — pybullet, two blocks/two targets, 16-dim obs.
+  lift       robomimic Lift (robosuite) — 7-DoF Panda, 19-dim obs, 7-dim act.
 
-Arm B (rd): same seed, replay the same committed actions to reach an
-identical state at T_UPDATE, shove identically, then RD-update: renoise the
-REMAINDER of the in-flight action chunk to level s and denoise under the
-post-disturbance observation. Continuity of plan vs. fresh replan.
+At --update-step the manipulated object is kicked with a random-direction
+impulse of magnitude --impulse.
+  Arm replan: vanilla loop — the exhausted chunk is re-denoised from scratch.
+  Arm rd: the un-executed tail of the in-flight chunk is renoised to level s
+  and denoised under the post-disturbance observation.
 
-Outputs: per-arm mp4 + actions.jsonl (jerk analysis offline).
+Grid: every (seed, impulse) cell runs replan + each value in --s-list.
+Outputs: {out}/r{digits}_{env}_seed{S}__imp{I}/{replan,rd_sXX}.{json,mp4}
+Sharding: --shard/--num-shards slice the (seed, impulse) product.
 
-    python -m experiments.r1_pusht_demo --ckpt ckpt/pusht.ckpt \
-        --update-step 60 --s 0.6 --out results/r1_demo
+    python -m experiments.r1_pusht_demo --env pusht --ckpt ckpt/pusht.ckpt \
+        --update-step 60 --seed 100000 --s 0.6 --out results/r1_demo
 """
 
 import argparse
@@ -104,6 +109,104 @@ def predict_rd(policy, obs_dict, init_chunk_n=None, s=0.0, generator=None):
     return action, naction, n_steps
 
 
+# ------------------------------------------------------------- env adapters
+
+def make_env(env_name, seed):
+    if env_name == "pusht":
+        from diffusion_policy.env.pusht.pusht_keypoints_env import (
+            PushTKeypointsEnv)
+        env = PushTKeypointsEnv(render_size=96)
+        env.seed(seed)
+        return env
+    if env_name == "blockpush":
+        from diffusion_policy.env.block_pushing.block_pushing_multimodal \
+            import BlockPushMultimodal
+        env = BlockPushMultimodal(control_frequency=10.0, shared_memory=False,
+                                  seed=seed, abs_action=False)
+        return env
+    if env_name == "lift":
+        import robomimic.utils.env_utils as EnvUtils
+        import robomimic.utils.obs_utils as ObsUtils
+        import robosuite
+        from diffusion_policy.env.robomimic.robomimic_lowdim_wrapper import (
+            RobomimicLowdimWrapper)
+        obs_keys = ['object', 'robot0_eef_pos', 'robot0_eef_quat',
+                    'robot0_gripper_qpos']
+        ObsUtils.initialize_obs_modality_mapping_from_dict(
+            {'low_dim': obs_keys})
+        ctrl = robosuite.load_controller_config(
+            default_controller="OSC_POSE")
+        ctrl['control_delta'] = False  # absolute actions (dataset convention)
+        env_meta = dict(
+            env_name="Lift", type=EnvUtils.EnvType.ROBOSUITE_TYPE,
+            env_kwargs=dict(
+                robots="Panda", has_renderer=False,
+                has_offscreen_renderer=True, use_camera_obs=False,
+                ignore_done=False, use_object_obs=True,
+                reward_shaping=False, control_freq=20,
+                camera_names="agentview", camera_heights=224,
+                camera_widths=224, controller_configs=ctrl))
+        raw = EnvUtils.create_env_from_metadata(
+            env_meta=env_meta, render=False, render_offscreen=True,
+            use_image_obs=False)
+        env = RobomimicLowdimWrapper(env=raw, obs_keys=obs_keys)
+        env.seed(seed)
+        return env
+    raise ValueError(env_name)
+
+
+def disturb(env_name, env, rng, impulse):
+    """Kick the manipulated object with a random-direction impulse."""
+    ang = rng.uniform(0, 2 * np.pi)
+    v = np.array([np.cos(ang), np.sin(ang)]) * impulse
+    if env_name == "pusht":
+        env.block.velocity = tuple(v.tolist())
+    elif env_name == "blockpush":
+        env._pybullet_client.resetBaseVelocity(
+            env._block_ids[0], linearVelocity=[v[0], v[1], 0.0],
+            angularVelocity=[0.0, 0.0, 0.0])
+    elif env_name == "lift":
+        sim = env.env.env.sim  # wrapper -> EnvRobosuite -> robosuite env
+        addr = sim.model.get_joint_qvel_addr("cube_joint0")
+        sim.data.qvel[addr:addr + 3] = (v[0], v[1], 0.0)
+        sim.forward()
+
+
+def get_obs(env_name, raw, Do, obs_eef_target=True):
+    """Flatten raw env obs to the policy's Do-dim observation vector."""
+    if env_name == "blockpush":
+        raw = np.concatenate([v for k, v in raw.items() if k != "rgb"])
+        if not obs_eef_target:
+            raw = raw.copy()
+            raw[8:10] = 0.0
+    return np.asarray(raw, dtype=np.float64)[:Do]
+
+
+def render_frame(env_name, env):
+    try:
+        if env_name == "pusht":
+            return env.render(mode='rgb_array')
+        if env_name == "blockpush":
+            return env._render_camera((224, 224))
+        if env_name == "lift":
+            return env.render(mode='rgb_array')
+    except Exception:
+        return None
+
+
+def check_success(env_name, env, done):
+    try:
+        if env_name == "pusht":
+            return bool(done)
+        if env_name == "blockpush":
+            return bool(env.succeeded())
+        if env_name == "lift":
+            return bool(env.env.env._check_success())
+    except Exception:
+        pass
+    return bool(done)
+
+
 # ------------------------------------------------------------- rollout
 
 def load_policy(ckpt_path, device):
@@ -127,31 +230,21 @@ def load_policy(ckpt_path, device):
     return policy, cfg
 
 
-def shove(env, rng, impulse=120.0):
-    ang = rng.uniform(0, 2 * np.pi)
-    v = np.array([np.cos(ang), np.sin(ang)]) * impulse
-    env.block.velocity = tuple(v.tolist())
-
-
-def rollout(policy, env_kwargs, seed, update_step, arm, s,
-            max_steps, device, video_path, fps=10):
-    """Roll out the policy. At ``update_step`` the block is shoved.
+def rollout(policy, env_name, seed, impulse, update_step, arm, s,
+            max_steps, device, video_path, obs_eef_target, fps=10):
+    """Roll out the policy. At ``update_step`` the object is kicked.
 
     replan: vanilla loop — exhausted chunks are regenerated from scratch.
     rd: at the update, the un-executed tail of the in-flight chunk is
-    renoised to ``s`` and denoised under the post-shove observation —
-    immediate adaptation without discarding the committed plan.
+    renoised to ``s`` and denoised under the post-shove observation.
     """
     import imageio.v2 as imageio
-    from diffusion_policy.env.pusht.pusht_keypoints_env import PushTKeypointsEnv as PushTEnv
 
-    env = PushTEnv(**env_kwargs)
-    env.seed(seed)
-    obs = env.reset()
-    policy.reset()
-    # keypoints env returns obs ∥ obs_mask; the policy consumes obs[:Do]
+    env = make_env(env_name, seed)
     Do = int(policy.normalizer['obs'].params_dict['scale'].numel())
-    obs_deque = collections.deque([obs[:Do]] * policy.n_obs_steps,
+    obs = get_obs(env_name, env.reset(), Do, obs_eef_target)
+    policy.reset()
+    obs_deque = collections.deque([obs] * policy.n_obs_steps,
                                 maxlen=policy.n_obs_steps)
     rng = np.random.default_rng(seed)
     gen = torch.Generator(device=device).manual_seed(seed)
@@ -164,7 +257,7 @@ def rollout(policy, env_kwargs, seed, update_step, arm, s,
     t = 0
     while not done and t < max_steps:
         if t == update_step:
-            shove(env, rng)
+            disturb(env_name, env, rng, impulse)
             if arm == "rd" and pending is not None and \
                     pending[1] < pending[0].shape[1]:
                 remaining = pending[0][:, pending[1]:]
@@ -188,54 +281,87 @@ def rollout(policy, env_kwargs, seed, update_step, arm, s,
         pending = (pending[0], pending[1] + 1)
         a = policy.normalizer['action'].unnormalize(
             a_norm[None, None])[0, 0].cpu().numpy()
-        obs, reward, done, info = env.step(a)
-        obs_deque.append(obs[:Do])
+        raw, reward, done, info = env.step(a)
+        obs_deque.append(get_obs(env_name, raw, Do, obs_eef_target))
         actions.append(a.tolist())
-        writer.append_data(env.render(mode='rgb_array'))
+        frame = render_frame(env_name, env)
+        if frame is not None:
+            writer.append_data(frame)
         t += 1
 
     writer.close()
-    return actions, updates
+    env.close() if hasattr(env, 'close') else None
+    success = check_success(env_name, env, done)
+    return dict(actions=actions, updates=updates,
+                steps=t, success=success)
 
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--env", default="pusht",
+                    choices=["pusht", "blockpush", "lift"])
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--update-step", type=int, default=60)
     ap.add_argument("--s", type=float, default=0.6)
     ap.add_argument("--s-list", default=None,
-                    help=";-separated sweep; overrides --s (rd arm runs per value)")
+                    help=";-separated sweep; overrides --s")
     ap.add_argument("--seed", type=int, default=100000)
+    ap.add_argument("--seed-list", default=None,
+                    help=";-separated seeds; overrides --seed")
+    ap.add_argument("--impulse", type=float, default=120.0)
+    ap.add_argument("--impulse-list", default=None,
+                    help=";-separated impulses; overrides --impulse")
+    ap.add_argument("--shard", type=int, default=0)
+    ap.add_argument("--num-shards", type=int, default=1)
     ap.add_argument("--max-steps", type=int, default=300)
     ap.add_argument("--out", required=True)
     ap.add_argument("--device", default="cuda")
     args = ap.parse_args()
 
-    s_list = [args.s] if args.s_list is None else [
-        float(v) for v in re.split(r"[,;]", args.s_list) if v]
-    os.makedirs(args.out, exist_ok=True)
+    split = lambda v: [float(x) for x in re.split(r"[,;]", v) if x]
+    s_list = [args.s] if args.s_list is None else split(args.s_list)
+    seeds = [args.seed] if args.seed_list is None else \
+        [int(v) for v in re.split(r"[,;]", args.seed_list) if v]
+    impulses = [args.impulse] if args.impulse_list is None else \
+        split(args.impulse_list)
+
+    cells = [(sd, im) for sd in seeds for im in impulses]
+    cells = cells[args.shard::args.num_shards]
+
     policy, cfg = load_policy(args.ckpt, args.device)
-    env_kwargs = dict(render_size=96)
+    obs_eef_target = True
+    try:
+        obs_eef_target = bool(cfg.task.obs_eef_target)
+    except Exception:
+        pass
 
-    vid = os.path.join(args.out, "replan.mp4")
-    actions, updates = rollout(
-        policy, env_kwargs, args.seed, args.update_step, "replan",
-        0.0, args.max_steps, args.device, vid)
-    with open(os.path.join(args.out, "replan.json"), "w") as f:
-        json.dump(dict(arm="replan", s=0.0, update_step=args.update_step,
-                       actions=actions, updates=updates), f)
-    print(f"replan: {len(actions)} steps -> {vid}")
+    for seed, impulse in cells:
+        tag = f"r1_{args.env}_seed{seed}__imp{impulse:g}"
+        out_dir = os.path.join(args.out, tag)
+        os.makedirs(out_dir, exist_ok=True)
+        base = dict(env=args.env, seed=seed, impulse=impulse,
+                    update_step=args.update_step)
 
-    for s in s_list:
-        tag = f"rd_s{int(round(s * 100))}"
-        vid = os.path.join(args.out, f"{tag}.mp4")
-        actions, updates = rollout(
-            policy, env_kwargs, args.seed, args.update_step, "rd",
-            s, args.max_steps, args.device, vid)
-        with open(os.path.join(args.out, f"{tag}.json"), "w") as f:
-            json.dump(dict(arm="rd", s=s, update_step=args.update_step,
-                           actions=actions, updates=updates), f)
-        print(f"{tag}: {len(actions)} steps -> {vid}")
+        actions = {}
+        vid = os.path.join(out_dir, "replan.mp4")
+        res = rollout(policy, args.env, seed, impulse, args.update_step,
+                      "replan", 0.0, args.max_steps, args.device, vid,
+                      obs_eef_target)
+        with open(os.path.join(out_dir, "replan.json"), "w") as f:
+            json.dump(dict(base, arm="replan", s=0.0, **res), f)
+        print(f"{tag}/replan: {res['steps']} steps "
+              f"success={res['success']}", flush=True)
+
+        for s in s_list:
+            arm = f"rd_s{int(round(s * 100))}"
+            vid = os.path.join(out_dir, f"{arm}.mp4")
+            res = rollout(policy, args.env, seed, impulse, args.update_step,
+                          "rd", s, args.max_steps, args.device, vid,
+                          obs_eef_target)
+            with open(os.path.join(out_dir, f"{arm}.json"), "w") as f:
+                json.dump(dict(base, arm="rd", s=s, **res), f)
+            print(f"{tag}/{arm}: {res['steps']} steps "
+                  f"success={res['success']}", flush=True)
 
 
 if __name__ == "__main__":

@@ -27,13 +27,49 @@ python -c "import diffusion_policy, pandas, matplotlib" 2>/dev/null || {
   pip install -q -e external_diffusion_policy
 }
 
-# checkpoint lives on their data server
+# checkpoints live on their data server
 mkdir -p ckpt
 if [ ! -f ckpt/pusht.ckpt ]; then
   curl -sL -o ckpt/pusht.ckpt \
     "https://diffusion-policy.cs.columbia.edu/data/experiments/low_dim/pusht/diffusion_policy_transformer/train_0/checkpoints/latest.ckpt"
 fi
+if [[ "$ARGS" == *"--env lift"* ]] && [ ! -f ckpt/lift.ckpt ]; then
+  curl -sL -o ckpt/lift.ckpt \
+    "https://diffusion-policy.cs.columbia.edu/data/experiments/low_dim/lift_ph/diffusion_policy_transformer/train_0/checkpoints/latest.ckpt"
+fi
+if [[ "$ARGS" == *"--env blockpush"* ]] && [ ! -f ckpt/blockpush.ckpt ]; then
+  curl -sL -o ckpt/blockpush.ckpt \
+    "https://diffusion-policy.cs.columbia.edu/data/experiments/low_dim/block_pushing/diffusion_policy_transformer/train_0/checkpoints/latest.ckpt"
+fi
+
+# per-env heavier deps (kept out of the base venv)
+if [[ "$ARGS" == *"--env blockpush"* ]]; then
+  python -c "import pybullet" 2>/dev/null || pip install -q pybullet
+  if [ ! -f third_party/py/envs/assets/block2.urdf ]; then
+    # URDF assets are vendored in BET's envs/assets (upstream third_party)
+    mkdir -p third_party/py/envs/assets \
+      third_party/bullet/examples/pybullet/gym/pybullet_data
+    for f in block.urdf block2.urdf zone.urdf zone2.urdf insert.urdf \
+             workspace.urdf; do
+      curl -sL -o "third_party/py/envs/assets/$f" \
+        "https://raw.githubusercontent.com/notmahi/bet/main/envs/assets/$f"
+    done
+    cp "$(python -c 'import pybullet_data,os;print(os.path.dirname(pybullet_data.__file__))')/plane.urdf" \
+      third_party/bullet/examples/pybullet/gym/pybullet_data/plane.urdf
+  fi
+fi
+if [[ "$ARGS" == *"--env lift"* ]]; then
+  python -c "import robomimic, robosuite" 2>/dev/null || {
+    pip install -q free-mujoco-py==2.1.6
+    pip install -q "robosuite @ https://github.com/cheng-chi/robosuite/archive/277ab9588ad7a4f4b55cf75508b44aa67ec171f0.tar.gz"
+    pip install -q robomimic==0.2.0
+  }
+fi
+
 export HF_HOME=${HF_HOME:-/storage/scratch1/2/eanand6/hf_cache}
 export TOKENIZERS_PARALLELISM=false SDL_VIDEODRIVER=dummy MPLBACKEND=Agg
 
-python -m experiments.${EXP:-r1_pusht_demo} ${ARGS}
+# array jobs auto-shard the (seed, impulse) product
+python -m experiments.${EXP:-r1_pusht_demo} ${ARGS} \
+  --shard ${SLURM_ARRAY_TASK_ID:-0} \
+  --num-shards ${SLURM_ARRAY_TASK_COUNT:-1}
