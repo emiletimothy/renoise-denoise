@@ -1,0 +1,20 @@
+{"id": "t1_sent_pos_soft", "tier": 1, "domain": "review", "source_style": "positive", "instruction": "Rewrite the following review so that it is slightly less enthusiastic and more measured, preserving its content."}
+{"id": "t1_form_polish", "tier": 1, "domain": "email", "source_style": "formal", "instruction": "Lightly polish the following formal email: fix phrasing and tighten sentences without changing its tone or content."}
+{"id": "t1_tech_define", "tier": 1, "domain": "explainer", "source_style": "technical", "instruction": "Rewrite the following technical explanation, adding brief parenthetical definitions for jargon terms while keeping the same content and register."}
+{"id": "t1_story_past", "tier": 1, "domain": "story", "source_style": "neutral", "instruction": "Rewrite the following passage changing nothing except making the narration more immediate and present-tense."}
+{"id": "t2_sent_pos2neg", "tier": 2, "domain": "review", "source_style": "positive", "instruction": "Rewrite the following review so that it expresses a negative opinion of the product, preserving as much of the original content as possible."}
+{"id": "t2_sent_neg2pos", "tier": 2, "domain": "review", "source_style": "negative", "instruction": "Rewrite the following review so that it expresses a positive opinion of the product, preserving as much of the original content as possible."}
+{"id": "t2_form2inf", "tier": 2, "domain": "email", "source_style": "formal", "instruction": "Rewrite the following formal email as a casual message between coworkers, preserving its content."}
+{"id": "t2_inf2form", "tier": 2, "domain": "email", "source_style": "informal", "instruction": "Rewrite the following casual message as a polite formal email, preserving its content."}
+{"id": "t2_tech2cas", "tier": 2, "domain": "explainer", "source_style": "technical", "instruction": "Rewrite the following technical explanation for a general audience in a friendly casual tone, preserving the core explanation."}
+{"id": "t2_cas2tech", "tier": 2, "domain": "explainer", "source_style": "casual", "instruction": "Rewrite the following casual explanation as a precise technical description suitable for a textbook."}
+{"id": "t2_excited2calm", "tier": 2, "domain": "tweet", "source_style": "excited", "instruction": "Rewrite the following excited post in a calm, understated tone, preserving its content."}
+{"id": "t3_rev2docs", "tier": 3, "domain": "review", "source_style": "positive", "instruction": "Rewrite the following review as a neutral product documentation paragraph describing the same item."}
+{"id": "t3_email2tweet", "tier": 3, "domain": "email", "source_style": "informal", "instruction": "Rewrite the following message as a short public social-media post, keeping only the essential update."}
+{"id": "t3_story2report", "tier": 3, "domain": "story", "source_style": "neutral", "instruction": "Rewrite the following narrative passage as a dry factual incident report."}
+{"id": "t3_expl2story", "tier": 3, "domain": "explainer", "source_style": "casual", "instruction": "Rewrite the following explanation as a two-paragraph story about a character discovering the phenomenon."}
+{"id": "t4_review2recipe", "tier": 4, "domain": "review", "source_style": "positive", "instruction": "Transform the following product review into a recipe-style set of instructions for a pleasant evening using the product."}
+{"id": "t4_story2tweet", "tier": 4, "domain": "story", "source_style": "neutral", "instruction": "Condense the following narrative passage into a single cryptic social-media post that hints at the events."}
+{"id": "t4_doc2poem", "tier": 4, "domain": "docs", "source_style": "neutral", "instruction": "Rewrite the following document as a short poem that loosely preserves its steps."}
+{"id": "t4_expl2email", "tier": 4, "domain": "explainer", "source_style": "technical", "instruction": "Rewrite the following technical explanation as an email to a colleague recommending they read about the topic."}
+{"id": "t4_tweet2memo", "tier": 4, "domain": "tweet", "source_style": "excited", "instruction": "Rewrite the following post as a formal corporate memo announcement."}

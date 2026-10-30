@@ -1,0 +1,14 @@
+# artifacts
+results/
+logs/
+ckpt/
+*.mp4
+
+# environments
+.venv*/
+__pycache__/
+*.pyc
+.DS_Store
+
+# vendored deps fetched on the cluster (see README)
+external_diffusion_policy/

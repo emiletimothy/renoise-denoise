@@ -1,0 +1,13 @@
+torch
+diffusers>=0.28.2
+transformers>=4.47.2,<4.52.0
+sentencepiece>=0.1.96
+huggingface-hub~=0.30
+einops
+timm
+imageio[ffmpeg]
+av
+torchvision
+numpy
+open-clip-torch
+lpips

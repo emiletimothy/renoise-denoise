@@ -1,0 +1,9 @@
+torch
+transformers==4.38.2
+accelerate
+numpy
+datasets
+sacrebleu
+bert-score
+sentence-transformers
+vllm
