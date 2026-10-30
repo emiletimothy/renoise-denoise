@@ -1,8 +1,6 @@
 # artifacts
-results/
 logs/
 ckpt/
-*.mp4
 
 # environments
 .venv*/
