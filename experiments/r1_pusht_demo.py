@@ -35,7 +35,7 @@ import torch
 # ------------------------------------------------------------- rd sample
 
 def rd_conditional_sample(policy, cond_data, cond_mask, init_chunk, s,
-                          cond=None, generator=None):
+                          cond=None, generator=None, model_kw=None):
     """Partial-renoise: noise init_chunk to the s-quantile of the inference
     schedule, denoise the tail. s=1 returns init_chunk unchanged; s=0 =
     fresh plan. Matches DiffusionTransformerLowdimPolicy.conditional_sample.
@@ -63,7 +63,8 @@ def rd_conditional_sample(policy, cond_data, cond_mask, init_chunk, s,
 
     for t in run_ts:
         traj[cond_mask] = cond_data[cond_mask]
-        model_output = model(traj, t, cond)
+        model_output = model(traj, t, **model_kw) \
+            if model_kw is not None else model(traj, t, cond)
         traj = scheduler.step(model_output, t, traj,
                               generator=generator).prev_sample
     traj[cond_mask] = cond_data[cond_mask]
@@ -92,7 +93,23 @@ def predict_rd(policy, obs_dict, init_chunk_n=None, s=0.0, generator=None):
     device, dtype = policy.device, policy.dtype
 
     cond = None
-    if policy.obs_as_cond:
+    model_kw = None
+    if getattr(policy, 'obs_as_local_cond', False):  # UNet local cond
+        local_cond = torch.zeros(size=(B, T, Do), device=device,
+                                 dtype=dtype)
+        local_cond[:, :To] = nobs[:, :To]
+        cond_data = torch.zeros(size=(B, T, Da), device=device,
+                                dtype=dtype)
+        cond_mask = torch.zeros_like(cond_data, dtype=torch.bool)
+        model_kw = dict(local_cond=local_cond)
+    elif getattr(policy, 'obs_as_global_cond', False):  # UNet global cond
+        global_cond = nobs[:, :To].reshape(B, -1)
+        shape = (B, policy.n_action_steps if policy.pred_action_steps_only
+                 else T, Da)
+        cond_data = torch.zeros(size=shape, device=device, dtype=dtype)
+        cond_mask = torch.zeros_like(cond_data, dtype=torch.bool)
+        model_kw = dict(global_cond=global_cond)
+    elif getattr(policy, 'obs_as_cond', False):  # transformer cond
         cond = nobs[:, :To]
         shape = (B, policy.n_action_steps if policy.pred_action_steps_only
                  else T, Da)
@@ -116,8 +133,40 @@ def predict_rd(policy, obs_dict, init_chunk_n=None, s=0.0, generator=None):
 
     nsample, n_steps = rd_conditional_sample(
         policy, cond_data, cond_mask, init_chunk_n, s,
-        cond=cond, generator=generator)
+        cond=cond, generator=generator, model_kw=model_kw)
     return nsample[..., :Da], n_steps
+
+
+def exec_offset(policy):
+    """Row of the (B, T, Da) normalized plan holding the first executed
+    action: transformer = To-1; UNet = To-1 (oa_step_convention) or To;
+    pred_action_steps_only policies emit only the action block (row 0)."""
+    if getattr(policy, 'pred_action_steps_only', False):
+        return 0
+    if hasattr(policy, 'oa_step_convention'):  # DiffusionUnetLowdimPolicy
+        return policy.n_obs_steps - 1 if policy.oa_step_convention \
+            else policy.n_obs_steps
+    return policy.n_obs_steps - 1
+
+
+def rd_n_steps(policy, s):
+    """Number of denoise steps rd_conditional_sample would run for s."""
+    scheduler = policy.noise_scheduler
+    scheduler.set_timesteps(policy.num_inference_steps)
+    ts = scheduler.timesteps
+    if s >= 1.0:
+        return 0
+    t_start = ts[int(round(s * (len(ts) - 1)))]
+    return int((ts <= t_start).sum())
+
+
+def lift_cube_z(env):
+    """Cube z in world frame from the robosuite sim."""
+    sim = env.env.env.sim
+    body_id = getattr(env.env.env, 'cube_body_id', None)
+    if body_id is None:
+        body_id = sim.model.body_name2id('cube_main')
+    return float(sim.data.body_xpos[body_id][2])
 
 
 # ------------------------------------------------------------- env adapters
@@ -366,7 +415,7 @@ def rollout(policy, env_name, seed, impulse, update_step, arm, s,
     gen = torch.Generator(device=device).manual_seed(seed)
     react_step = update_step + react_delay
     # index of the executed action inside the (B, T, Da) plan
-    off = 0 if policy.pred_action_steps_only else policy.n_obs_steps - 1
+    off = exec_offset(policy)
 
     actions, updates = [], []
     disturb_info = None
