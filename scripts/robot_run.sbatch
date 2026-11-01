@@ -60,19 +60,45 @@ if [[ "$ARGS" == *"--env blockpush"* ]]; then
   fi
 fi
 if [[ "$ARGS" == *"--env lift"* ]]; then
-  # osmesa headers are absent; EGL ships with the nvidia driver
   export MUJOCO_GL=egl PYOPENGL_PLATFORM=egl
   python -c "import robomimic, robosuite" 2>/dev/null || {
     pip install -q free-mujoco-py==2.1.6
     pip install -q "robosuite @ https://github.com/cheng-chi/robosuite/archive/277ab9588ad7a4f4b55cf75508b44aa67ec171f0.tar.gz"
     pip install -q robomimic==0.2.0
   }
+  # this mujoco-py picks its GL shim via nvidia-smi/Ubuntu-dir detection,
+  # which cannot succeed on these RHEL nodes -> force the EGL GPU builder
+  # before the first import (osmesa headers don't exist here)
+  BP=$(find "$VIRTUAL_ENV" -name builder.py -path "*mujoco_py*" | head -1)
+  if [ -n "$BP" ]; then
+    sed -i 's/Builder = LinuxCPUExtensionBuilder/Builder = LinuxGPUExtensionBuilder/' "$BP"
+  fi
+  # the EGL builder's fix_shared_library calls the patchelf binary, which is
+  # not a module here — the PyPI wheel bundles it into venv/bin
+  command -v patchelf >/dev/null 2>&1 || pip install -q patchelf
+  # the builder rewrites the GL deps to $LD_LIBRARY_PATH/lib{EGL,OpenGL};
+  # point those at the system libs (RHEL keeps them in /usr/lib64)
+  MJBIN="$VIRTUAL_ENV/lib/python3.8/site-packages/mujoco_py/binaries/linux/mujoco210/bin"
+  if [ -d "$MJBIN" ]; then
+    ln -sf /usr/lib64/libEGL.so.1 "$MJBIN/libEGL.so.1"
+    ln -sf /usr/lib64/libOpenGL.so.0 "$MJBIN/libOpenGL.so.0"
+  fi
 fi
 
 export HF_HOME=${HF_HOME:-/storage/scratch1/2/eanand6/hf_cache}
 export TOKENIZERS_PARALLELISM=false SDL_VIDEODRIVER=dummy MPLBACKEND=Agg
 
-# array jobs auto-shard the (seed, impulse) product
+# array jobs auto-shard the (seed, impulse) product; the shard index is
+# relative to SLURM_ARRAY_TASK_MIN (0/1 when not an array job)
+SHARD=0; NUM_SHARDS=1
+if [[ -n "$SLURM_ARRAY_TASK_ID" ]]; then
+  SHARD=$((SLURM_ARRAY_TASK_ID - ${SLURM_ARRAY_TASK_MIN:-0}))
+  NUM_SHARDS=$((${SLURM_ARRAY_TASK_MAX:-0} - ${SLURM_ARRAY_TASK_MIN:-0} + 1))
+  # re-running a sparse subset of a grid (e.g. --array=2,4,7): pass the
+  # original shard count so task IDs map to the same cells
+  if [[ -n "$TOTAL_SHARDS" ]]; then
+    SHARD=$SLURM_ARRAY_TASK_ID; NUM_SHARDS=$TOTAL_SHARDS
+  fi
+fi
 python -m experiments.${EXP:-r1_pusht_demo} ${ARGS} \
-  --shard ${SLURM_ARRAY_TASK_ID:-0} \
-  --num-shards ${SLURM_ARRAY_TASK_COUNT:-1}
+  --shard $SHARD --num-shards $NUM_SHARDS

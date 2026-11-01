@@ -29,6 +29,16 @@ PAIRS = [
     ("city_walk", "v_t2_noir"),
     ("cat_garden", "v_t3_tiger"),
     ("cat_garden", "v_t4_cat2space"),  # failure-mode example at high s
+    # near-field / mid-field / steering batch (data/video_pairs_near.jsonl)
+    ("meadow_hiker", "v_t1_autumn"),
+    ("city_walk", "v_t1_sunset"),
+    ("cat_garden", "v_t1_blackcat"),
+    ("sailboat_lake", "v_t2_fog"),
+    ("city_walk", "v_t2_rain"),
+    ("sailboat_lake", "v_t2_marina"),
+    ("sailboat_lake", "v_t3_reverse"),
+    ("meadow_hiker", "v_t3_approach"),
+    ("city_walk", "v_t3_dance"),
 ]
 COLS = [("source", None), ("s=0.8", "0.8"), ("s=0.6", "0.6"),
         ("s=0.4", "0.4"), ("s=0.2", "0.2"), ("s=0.0 (regen)", "0.0"),

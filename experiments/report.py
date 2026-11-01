@@ -160,11 +160,15 @@ def jerk_stats(actions, update_step, window=8):
 
 
 def render_robot_cards(root, report_dir):
-    """Each results/r1_demo*/r1_sweep*/ dir -> card with players + jerk."""
+    """Each results/r1_*/r2_* dir -> card with players + jerk.
+    r2 (post-fix protocol) cards first; r1 dirs are legacy pre-fix runs."""
     cards = []
-    for d in sorted(glob.glob(os.path.join(root, "r1_*"))):
+    dirs = sorted(glob.glob(os.path.join(root, "r2_*"))) + \
+        sorted(glob.glob(os.path.join(root, "r1_*")))
+    for d in dirs:
         if not os.path.isdir(d):
             continue
+        legacy = os.path.basename(d).startswith("r1_")
         vids, stats, meta = {}, {}, {}
         for jf in sorted(glob.glob(os.path.join(d, "*.json"))):
             arm_tag = os.path.splitext(os.path.basename(jf))[0]
@@ -181,10 +185,15 @@ def render_robot_cards(root, report_dir):
             continue
         s = meta.get("s", "?")
         us = meta.get("update_step", "?")
-        h = [f'<div class="card"><div class="card-head">'
-             f'<span class="src-label">{esc(os.path.basename(d))}</span>'
-             f'<span class="pair">PushT disturbance @step {us} · '
-             f'RD s-sweep</span></div><div class="robots">']
+        head = (f'<div class="card"><div class="card-head">'
+                f'<span class="src-label">{esc(os.path.basename(d))}</span>'
+                f'<span class="pair">disturbance @step {us} · '
+                f'RD s-sweep</span>')
+        if legacy:
+            head += ('<span class="badge dim">legacy (pre-fix: '
+                     'stale-obs/asymmetric-timing bug, not valid for '
+                     'comparison)</span>')
+        h = [head + '</div><div class="robots">']
         for arm_tag in sorted(vids, key=lambda a: (a != "replan", a)):
             h.append(f'<div class="robot"><div class="out-head">'
                      f'<span class="badge arm" style="--c:'
@@ -202,8 +211,8 @@ def render_robot_cards(root, report_dir):
     if not cards:
         cards.append('<p class="cap dim" style="padding:12px">'
                      'No robotics results yet — r1_pusht_demo jobs write '
-                     'replan.mp4 / rd.mp4 + action logs here when they land.'
-                     '</p>')
+                     'r2_* dirs with replan.mp4 / rd_sXX.mp4 + action logs '
+                     'here when they land.</p>')
     return cards
 
 
@@ -298,7 +307,7 @@ def main():
                          "0 = all")
     args = ap.parse_args()
     root = os.path.abspath(args.results)
-    out_html = args.out or os.path.join(args.results, "report.html")
+    out_html = args.out or os.path.join(args.results, "report_full.html")
 
     # map source_id -> clip path for video groups
     source_map = {}

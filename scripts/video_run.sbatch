@@ -33,4 +33,20 @@ export HF_HOME=${HF_HOME:-/storage/scratch1/2/eanand6/hf_cache}
 export TOKENIZERS_PARALLELISM=false HF_HUB_DISABLE_XET=1
 mkdir -p logs results
 
+# array jobs auto-shard the pair list and suffix the --out file per task;
+# shard index is relative to SLURM_ARRAY_TASK_MIN (0/1 when not an array)
+if [[ -n "$SLURM_ARRAY_TASK_ID" ]]; then
+  SHARD=$((SLURM_ARRAY_TASK_ID - ${SLURM_ARRAY_TASK_MIN:-0}))
+  NUM_SHARDS=$((${SLURM_ARRAY_TASK_MAX:-0} - ${SLURM_ARRAY_TASK_MIN:-0} + 1))
+  # only the value right after --out gets the per-task suffix (a bare
+  # .jsonl rewrite would also hit e.g. --pairs ...jsonl)
+  ARGS=$(sed -E "s#(--out [^ ]+)\.jsonl#\1_${SLURM_ARRAY_TASK_ID}.jsonl#" \
+    <<< "$ARGS")
+  case "$EXP" in
+    v1_*|v2_*|v3_*)
+      [[ "$ARGS" == *"--shard"* ]] || \
+        ARGS="$ARGS --shard $SHARD --num-shards $NUM_SHARDS";;
+  esac
+fi
+
 python -m experiments.${EXP} ${ARGS}

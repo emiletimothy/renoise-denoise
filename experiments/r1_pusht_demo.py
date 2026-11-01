@@ -5,18 +5,21 @@ Envs (--env):
   blockpush  BlockPushMultimodal — pybullet, two blocks/two targets, 16-dim obs.
   lift       robomimic Lift (robosuite) — 7-DoF Panda, 19-dim obs, 7-dim act.
 
-At --update-step the manipulated object is kicked with a random-direction
-impulse of magnitude --impulse.
-  Arm replan: vanilla loop — the exhausted chunk is re-denoised from scratch.
-  Arm rd: the un-executed tail of the in-flight chunk is renoised to level s
-  and denoised under the post-disturbance observation.
+Protocol (r2): at t=--update-step U the disturbance is applied. Both arms
+keep executing the in-flight chunk for --react-delay steps so the obs deque
+fills with post-disturbance frames. At t=R=U+react_delay BOTH arms react:
+  Arm replan: fresh denoise from noise (s=0), n_action_steps executed.
+  Arm rd: the in-flight trajectory is shifted left by the executed count k,
+  edge-padded, renoised to level s, and denoised under the new observation.
+After t=R both arms run the identical vanilla loop (fresh replan whenever
+the n_action_steps chunk is exhausted).
 
 Grid: every (seed, impulse) cell runs replan + each value in --s-list.
-Outputs: {out}/r{digits}_{env}_seed{S}__imp{I}/{replan,rd_sXX}.{json,mp4}
+Outputs: {out}/r2_{env}_{disturb}_seed{S}__imp{I}/{replan,rd_sXX}.{json,mp4}
 Sharding: --shard/--num-shards slice the (seed, impulse) product.
 
     python -m experiments.r1_pusht_demo --env pusht --ckpt ckpt/pusht.ckpt \
-        --update-step 60 --seed 100000 --s 0.6 --out results/r1_demo
+        --update-step 60 --seed 100000 --s 0.6 --out results/r2_demo
 """
 
 import argparse
@@ -69,8 +72,17 @@ def rd_conditional_sample(policy, cond_data, cond_mask, init_chunk, s,
 
 @torch.no_grad()
 def predict_rd(policy, obs_dict, init_chunk_n=None, s=0.0, generator=None):
-    """predict_action with optional partial-renoise initial chunk (must be in
-    NORMALIZED action space, shape (B, n_exec, Da))."""
+    """predict_action with optional partial-renoise warm start.
+
+    init_chunk_n: full-horizon action trajectory in NORMALIZED space,
+    shape (B, T, Da) — e.g. the previous plan shifted left by the number
+    of executed actions and edge-padded. It is embedded into the
+    cond_data layout (action channels; the obs channels keep cond_data's
+    values in the inpainting case).
+
+    Returns (traj_n, n_steps): the full normalized action trajectory
+    (B, T, Da) and the number of denoising steps actually run.
+    """
     assert 'obs' in obs_dict
     nobs = policy.normalizer['obs'].normalize(obs_dict['obs'])
     B, _, Do = nobs.shape
@@ -94,19 +106,18 @@ def predict_rd(policy, obs_dict, init_chunk_n=None, s=0.0, generator=None):
         cond_data[:, :To, Da:] = nobs[:, :To]
         cond_mask[:, :To, Da:] = True
 
-    # executed actions live at [off : off + n_action_steps] of the horizon
-    off = 0 if policy.pred_action_steps_only else To - 1
+    # executed action is at `off`; everything from `off` to the horizon end
+    # is the un-executed plan tail (the editable state for RD)
     if init_chunk_n is not None:
-        pad = torch.zeros_like(cond_data)
-        pad[:, off:off + init_chunk_n.shape[1], :Da] = init_chunk_n
-        init_chunk_n = pad
+        n = min(init_chunk_n.shape[1], cond_data.shape[1])
+        init = cond_data.clone()  # keeps the obs channels for inpainting
+        init[:, :n, :Da] = init_chunk_n[:, :n]
+        init_chunk_n = init
 
     nsample, n_steps = rd_conditional_sample(
         policy, cond_data, cond_mask, init_chunk_n, s,
         cond=cond, generator=generator)
-    naction = nsample[:, off:off + policy.n_action_steps, :Da]
-    action = policy.normalizer['action'].unnormalize(naction)
-    return action, naction, n_steps
+    return nsample[..., :Da], n_steps
 
 
 # ------------------------------------------------------------- env adapters
@@ -126,6 +137,7 @@ def make_env(env_name, seed):
         return env
     if env_name == "lift":
         import robomimic.utils.env_utils as EnvUtils
+        from robomimic.envs.env_base import EnvType
         import robomimic.utils.obs_utils as ObsUtils
         import robosuite
         from diffusion_policy.env.robomimic.robomimic_lowdim_wrapper import (
@@ -138,7 +150,7 @@ def make_env(env_name, seed):
             default_controller="OSC_POSE")
         ctrl['control_delta'] = False  # absolute actions (dataset convention)
         env_meta = dict(
-            env_name="Lift", type=EnvUtils.EnvType.ROBOSUITE_TYPE,
+            env_name="Lift", type=EnvType.ROBOSUITE_TYPE,
             env_kwargs=dict(
                 robots="Panda", has_renderer=False,
                 has_offscreen_renderer=True, use_camera_obs=False,
@@ -159,6 +171,7 @@ def disturb(env_name, env, rng, impulse, mode="kick"):
     """kick: random-direction velocity impulse on the object.
     relocate: teleport the goal — the target for blockpush, the object
     otherwise — a true condition update the plan must reroute around.
+    Returns a dict describing the displacement actually applied.
     """
     ang = rng.uniform(0, 2 * np.pi)
     v = np.array([np.cos(ang), np.sin(ang)]) * impulse
@@ -171,26 +184,77 @@ def disturb(env_name, env, rng, impulse, mode="kick"):
                 angularVelocity=[0.0, 0.0, 0.0])
         elif env_name == "lift":
             sim = env.env.env.sim
-            addr = sim.model.get_joint_qvel_addr("cube_joint0")
+            # free joint -> mujoco-py returns a (start, end) range
+            addr = sim.model.get_joint_qvel_addr("cube_joint0")[0]
             sim.data.qvel[addr:addr + 3] = (v[0], v[1], 0.0)
             sim.forward()
+        return dict(mode=mode, velocity=v.tolist())
     elif mode == "relocate":
         # displace the goal/object by `impulse` units in a random direction
         if env_name == "pusht":
-            env.block.position = tuple(
-                (np.array(env.block.position) + v).tolist())
+            # keep the block inside the walls ([100,400]^2 accepts the
+            # first of up to 20 directions) and away from the agent
+            pos = np.array(env.block.position, dtype=np.float64)
+            agent = np.array(env.agent.position, dtype=np.float64)
+            new = None
+            for _ in range(20):
+                a = rng.uniform(0, 2 * np.pi)
+                cand = pos + impulse * np.array([np.cos(a), np.sin(a)])
+                if (cand >= 100).all() and (cand <= 400).all() and \
+                        np.linalg.norm(cand - agent) >= 80:
+                    new = cand
+                    break
+            if new is None:
+                new = np.clip(pos + v, 100.0, 400.0)
+            env.block.position = tuple(new.tolist())
+            env.space.reindex_shapes_for_body(env.block)
+            env.block.velocity = (0.0, 0.0)
+            return dict(mode=mode, delta=(new - pos).tolist(),
+                        block_pos=new.tolist())
         elif env_name == "blockpush":
+            # the obs reads env._target_poses (cached), not the bullet body —
+            # update both so the policy actually sees the moved goal.
+            # _reset_target_poses samples x = 0.4 ± 0.12 ± 0.005 but only
+            # y = 0.2 ± 0.0075 — too narrow to move a target at all, so y is
+            # widened by ±5 cm (mildly off the training distribution); x
+            # stays in-distribution, and the target keeps >= MIN_TARGET_DIST
+            # (0.12) from target 2.
+            from diffusion_policy.env.block_pushing.utils.pose3d import (
+                Pose3d)
+            X_LO, X_HI = 0.4 - 0.125, 0.4 + 0.125
+            Y_LO, Y_HI = 0.15, 0.25
+            MIN_TARGET_DIST = 0.12
+            tp = env._target_poses[0]
+            other = env._target_poses[1].translation[:2]
+            pos = np.array(tp.translation, dtype=np.float64)
+            new = None
+            for _ in range(20):
+                a = rng.uniform(0, 2 * np.pi)
+                cand = pos + impulse * np.array([np.cos(a), np.sin(a), 0.0])
+                if X_LO <= cand[0] <= X_HI and Y_LO <= cand[1] <= Y_HI and \
+                        np.linalg.norm(cand[:2] - other) >= MIN_TARGET_DIST:
+                    new = cand
+                    break
+            if new is None:
+                cand = pos + np.array([v[0], v[1], 0.0])
+                new = np.array([np.clip(cand[0], X_LO, X_HI),
+                                np.clip(cand[1], Y_LO, Y_HI), pos[2]])
+            env._target_poses[0] = Pose3d(rotation=tp.rotation,
+                                          translation=new)
             tx, ty, tz = env._pybullet_client.getBasePositionAndOrientation(
                 env._target_ids[0])[0]
             env._pybullet_client.resetBasePositionAndOrientation(
-                env._target_ids[0], [tx + v[0], ty + v[1], tz],
-                [0, 0, 0, 1])
+                env._target_ids[0],
+                [new[0], new[1], tz], [0, 0, 0, 1])
+            return dict(mode=mode, delta=(new - pos).tolist(),
+                        target_pos=new.tolist())
         elif env_name == "lift":
             sim = env.env.env.sim
-            addr = sim.model.get_joint_qpos_addr("cube_joint0")
+            addr = sim.model.get_joint_qpos_addr("cube_joint0")[0]
             sim.data.qpos[addr] += v[0]
             sim.data.qpos[addr + 1] += v[1]
             sim.forward()
+            return dict(mode=mode, delta=v.tolist())
     else:
         raise ValueError(mode)
 
@@ -222,11 +286,12 @@ def check_success(env_name, env, done):
         if env_name == "pusht":
             return bool(done)
         if env_name == "blockpush":
-            return bool(env.succeeded())
+            return bool(env.succeeded)  # @property
         if env_name == "lift":
             return bool(env.env.env._check_success())
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"warning: check_success({env_name}) failed: {e!r} "
+              f"-- falling back to done={done}")
     return bool(done)
 
 
@@ -253,14 +318,41 @@ def load_policy(ckpt_path, device):
     return policy, cfg
 
 
+def env_action(env_name, a):
+    """Robomimic abs-action ckpts emit pos(3)+rot6d(6)+gripper(1); the env
+    takes axis-angle — same undo as RobomimicLowdimRunner, but via scipy
+    (pytorch3d isn't installed). rot6d = first two matrix rows, Gram-Schmidt
+    (pytorch3d rotation_6d_to_matrix convention)."""
+    if env_name != "lift" or a.shape[-1] != 10:
+        return a
+    from scipy.spatial.transform import Rotation
+    a1, a2 = a[3:6], a[6:9]
+    b1 = a1 / np.linalg.norm(a1)
+    b2 = a2 - b1.dot(a2) * b1
+    b2 = b2 / np.linalg.norm(b2)
+    m = np.stack([b1, b2, np.cross(b1, b2)], axis=0)
+    return np.concatenate([a[:3], Rotation.from_matrix(m).as_rotvec(), a[9:]])
+
+
+def shift_traj(traj_n, k):
+    """Shift a (B, T, Da) normalized plan left by the k executed actions,
+    edge-padding the tail with the last action. k == 0 returns it as is."""
+    if k <= 0:
+        return traj_n
+    return torch.cat([traj_n[:, k:],
+                      traj_n[:, -1:].expand(-1, k, -1)], dim=1)
+
+
 def rollout(policy, env_name, seed, impulse, update_step, arm, s,
             max_steps, device, video_path, obs_eef_target, mode="kick",
-            fps=10):
-    """Roll out the policy. At ``update_step`` the object is kicked.
+            react_delay=1, fps=10):
+    """Roll out the policy. The disturbance lands at ``update_step``; both
+    arms react at ``react_step = update_step + react_delay`` once the obs
+    deque holds post-disturbance frames.
 
-    replan: vanilla loop — exhausted chunks are regenerated from scratch.
-    rd: at the update, the un-executed tail of the in-flight chunk is
-    renoised to ``s`` and denoised under the post-shove observation.
+    replan: fresh denoise from noise at the reaction, then the vanilla loop.
+    rd: the in-flight plan, shifted past the executed prefix and
+    edge-padded, is renoised to ``s`` and denoised under the new obs.
     """
     import imageio.v2 as imageio
 
@@ -272,40 +364,54 @@ def rollout(policy, env_name, seed, impulse, update_step, arm, s,
                                 maxlen=policy.n_obs_steps)
     rng = np.random.default_rng(seed)
     gen = torch.Generator(device=device).manual_seed(seed)
+    react_step = update_step + react_delay
+    # index of the executed action inside the (B, T, Da) plan
+    off = 0 if policy.pred_action_steps_only else policy.n_obs_steps - 1
 
     actions, updates = [], []
+    disturb_info = None
     writer = imageio.get_writer(video_path, fps=fps)
-    pending = None  # (normalized action chunk, ptr)
+    pending = None  # (normalized plan traj (B, T, Da), executed count k)
 
     done = False
     t = 0
     while not done and t < max_steps:
         if t == update_step:
-            disturb(env_name, env, rng, impulse, mode)
-            if arm == "rd" and pending is not None and \
-                    pending[1] < pending[0].shape[1]:
-                remaining = pending[0][:, pending[1]:]
-                obs_t = torch.from_numpy(
-                    np.stack(list(obs_deque))[None]).float().to(device)
-                _, chunk, n_steps = predict_rd(policy, {'obs': obs_t},
-                                               remaining, s, gen)
-                updates.append(dict(t=t, n_steps=n_steps, s=s))
-                pending = (chunk, 0)
+            disturb_info = disturb(env_name, env, rng, impulse, mode)
 
-        if pending is None or pending[1] >= pending[0].shape[1]:
+        if t == react_step:
             obs_t = torch.from_numpy(
                 np.stack(list(obs_deque))[None]).float().to(device)
-            _, chunk, n_steps = predict_rd(policy, {'obs': obs_t},
-                                           None, 0.0, gen)
-            if t >= update_step:
-                updates.append(dict(t=t, n_steps=n_steps, s=0.0))
-            pending = (chunk, 0)
+            # RD needs an un-executed tail beyond the executed prefix — not
+            # an unexhausted n_action_steps chunk (BlockPush executes 1/step)
+            if arm == "rd" and pending is not None and \
+                    off + pending[1] < pending[0].shape[1]:
+                init = shift_traj(pending[0], pending[1])
+                traj_n, n_steps = predict_rd(policy, {'obs': obs_t},
+                                             init, s, gen)
+                updates.append(dict(t=t, n_steps=n_steps, s=s,
+                                    reaction=True))
+            else:
+                traj_n, n_steps = predict_rd(policy, {'obs': obs_t},
+                                             None, 0.0, gen)
+                updates.append(dict(t=t, n_steps=n_steps, s=0.0,
+                                    reaction=True))
+            pending = (traj_n, 0)
 
-        a_norm = pending[0][0, pending[1]]
+        if pending is None or pending[1] >= policy.n_action_steps:
+            obs_t = torch.from_numpy(
+                np.stack(list(obs_deque))[None]).float().to(device)
+            traj_n, n_steps = predict_rd(policy, {'obs': obs_t},
+                                         None, 0.0, gen)
+            updates.append(dict(t=t, n_steps=n_steps, s=0.0,
+                                reaction=False))
+            pending = (traj_n, 0)
+
+        a_norm = pending[0][0, off + pending[1]]
         pending = (pending[0], pending[1] + 1)
         a = policy.normalizer['action'].unnormalize(
             a_norm[None, None])[0, 0].cpu().numpy()
-        raw, reward, done, info = env.step(a)
+        raw, reward, done, info = env.step(env_action(env_name, a))
         obs_deque.append(get_obs(env_name, raw, Do, obs_eef_target))
         actions.append(a.tolist())
         frame = render_frame(env_name, env)
@@ -314,10 +420,11 @@ def rollout(policy, env_name, seed, impulse, update_step, arm, s,
         t += 1
 
     writer.close()
+    success = check_success(env_name, env, done)  # before close (pybullet)
     env.close() if hasattr(env, 'close') else None
-    success = check_success(env_name, env, done)
     return dict(actions=actions, updates=updates,
-                steps=t, success=success)
+                steps=t, success=success,
+                disturb_info=disturb_info, react_step=react_step)
 
 
 def main():
@@ -330,6 +437,10 @@ def main():
                          "goal/object by `impulse` units (condition update)")
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--update-step", type=int, default=60)
+    ap.add_argument("--react-delay", type=int, default=1,
+                    help="steps between the disturbance and the reaction "
+                         "(>=1 so the obs deque holds post-disturbance "
+                         "frames)")
     ap.add_argument("--s", type=float, default=0.6)
     ap.add_argument("--s-list", default=None,
                     help=";-separated sweep; overrides --s")
@@ -353,6 +464,9 @@ def main():
     impulses = [args.impulse] if args.impulse_list is None else \
         split(args.impulse_list)
 
+    if args.react_delay < 1:
+        ap.error("--react-delay must be >= 1")
+
     cells = [(sd, im) for sd in seeds for im in impulses]
     cells = cells[args.shard::args.num_shards]
 
@@ -364,19 +478,18 @@ def main():
         pass
 
     for seed, impulse in cells:
-        tag = (f"r1_{args.env}_{args.disturb}_seed{seed}__imp{impulse:g}"
-               if args.disturb != "kick" else
-               f"r1_{args.env}_seed{seed}__imp{impulse:g}")
+        tag = f"r2_{args.env}_{args.disturb}_seed{seed}__imp{impulse:g}"
         out_dir = os.path.join(args.out, tag)
         os.makedirs(out_dir, exist_ok=True)
         base = dict(env=args.env, seed=seed, impulse=impulse,
-                    update_step=args.update_step)
+                    update_step=args.update_step,
+                    react_delay=args.react_delay)
 
         actions = {}
         vid = os.path.join(out_dir, "replan.mp4")
         res = rollout(policy, args.env, seed, impulse, args.update_step,
                       "replan", 0.0, args.max_steps, args.device, vid,
-                      obs_eef_target, args.disturb)
+                      obs_eef_target, args.disturb, args.react_delay)
         with open(os.path.join(out_dir, "replan.json"), "w") as f:
             json.dump(dict(base, arm="replan", s=0.0, **res), f)
         print(f"{tag}/replan: {res['steps']} steps "
@@ -387,7 +500,7 @@ def main():
             vid = os.path.join(out_dir, f"{arm}.mp4")
             res = rollout(policy, args.env, seed, impulse, args.update_step,
                           "rd", s, args.max_steps, args.device, vid,
-                          obs_eef_target, args.disturb)
+                          obs_eef_target, args.disturb, args.react_delay)
             with open(os.path.join(out_dir, f"{arm}.json"), "w") as f:
                 json.dump(dict(base, arm="rd", s=s, **res), f)
             print(f"{tag}/{arm}: {res['steps']} steps "
