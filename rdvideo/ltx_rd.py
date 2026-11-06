@@ -125,6 +125,92 @@ def _renoise_sigma(vp, sigma):
         vp.prepare_latents = orig
 
 
+@contextlib.contextmanager
+def _capture_prepare(vp, cap):
+    """Record prepare_latents internals: x (encoded media), eps (noise draw),
+    y (returned noised latent), plus each denoising_step's (sample, v, t).
+    All tensors stay in the unpatchified (b,c,f,h,w) layout except sample/v."""
+    import ltx_video.pipelines.pipeline_ltx_video as plv
+    orig_prep, orig_encode = vp.prepare_latents, plv.vae_encode
+    orig_randn, orig_step = plv.randn_tensor, vp.denoising_step
+
+    def prep(*a, **kw):
+        cap["in_prep"] = True
+        try:
+            out = orig_prep(*a, **kw)
+        finally:
+            cap["in_prep"] = False
+        media = kw.get("media_items", a[1] if len(a) > 1 else None)
+        if media is not None:
+            cap["y"] = out.detach()
+        return out
+
+    def encode(*a, **kw):
+        out = orig_encode(*a, **kw)
+        if cap.get("in_prep"):
+            cap["x"] = out.detach()
+        return out
+
+    def randn(*a, **kw):
+        out = orig_randn(*a, **kw)
+        if cap.get("in_prep"):
+            cap["eps_raw"] = out.detach()
+        return out
+
+    def step(latents, noise_pred, current_timestep, conditioning_mask, t,
+             extra_step_kwargs, **kw):
+        cap["steps"] = cap.get("steps", []) + [
+            (latents.detach(), noise_pred.detach(), float(t))]
+        return orig_step(latents, noise_pred, current_timestep,
+                         conditioning_mask, t, extra_step_kwargs, **kw)
+
+    vp.prepare_latents, vp.denoising_step = prep, step
+    plv.vae_encode, plv.randn_tensor = encode, randn
+    try:
+        yield cap
+    finally:
+        vp.prepare_latents, vp.denoising_step = orig_prep, orig_step
+        plv.vae_encode, plv.randn_tensor = orig_encode, orig_randn
+
+
+@contextlib.contextmanager
+def _capture_first_pass(pipeline, vp, cap):
+    """Record the multi-scale first pass: y_init (noised media latent) and
+    x1_first (first-pass output latent, before upsampling)."""
+    orig_up = pipeline._upsample_latents
+    with _capture_prepare(vp, cap):
+        def up(upsampler, latents):
+            cap["x1_first"] = latents.detach()
+            return orig_up(upsampler, latents)
+        pipeline._upsample_latents = up
+        try:
+            yield cap
+        finally:
+            pipeline._upsample_latents = orig_up
+
+
+def probe_x1(pipeline, cfg, video_media, prompt, sigma, seed, device,
+             height, width, num_frames, frame_rate=24):
+    """One-step x1 probe at noise level ``sigma``: noise the (first-pass
+    resized) media to sigma under the SAME renoise path rd_edit uses, run a
+    single Euler step to t=0 under ``prompt``. Returns dict of unpatchified
+    (b,c,f,h,w) latents: x1 = x-hat_1(y,c), y, x (clean source), eps — plus
+    ``steps`` = [(patchified sample, velocity, t)] for the hook check."""
+    vp = inner(pipeline)
+    fh, fw = _first_pass_dims(cfg, vp, height, width)
+    media = _resize_media(video_media, fh, fw)
+    with _capture_prepare(vp, {}) as cap:
+        x1 = _call_vp(vp, cfg, prompt, [sigma], seed, device,
+                      fh, fw, num_frames, frame_rate,
+                      media_items=media, output_type="latent",
+                      renoise_sigma=sigma)
+    b, c, f, h, w = cap["y"].shape
+    eps = rearrange(cap["eps_raw"], "b (f h w) c -> b c f h w", f=f, h=h, w=w)
+    return dict(x1=x1, y=cap["y"], x=cap["x"].to(x1.dtype),
+                eps=eps * vp.scheduler.init_noise_sigma,
+                steps=cap["steps"])
+
+
 def _call_vp(vp, cfg, prompt, timesteps, seed, device,
              height, width, num_frames, frame_rate=24,
              media_items=None, latents=None, conditioning_items=None,

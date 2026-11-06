@@ -43,7 +43,7 @@ if [[ -n "$SLURM_ARRAY_TASK_ID" ]]; then
   ARGS=$(sed -E "s#(--out [^ ]+)\.jsonl#\1_${SLURM_ARRAY_TASK_ID}.jsonl#" \
     <<< "$ARGS")
   case "$EXP" in
-    v1_*|v2_*|v3_*)
+    v1_*|v2_*|v3_*|v4_*)
       [[ "$ARGS" == *"--shard"* ]] || \
         ARGS="$ARGS --shard $SHARD --num-shards $NUM_SHARDS";;
   esac

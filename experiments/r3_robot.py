@@ -137,6 +137,7 @@ def rollout_budget(policy, env_name, seed, arm, s, budget,
     actions, plan_ts, plan_nfe = [], [], []
     traj_n, issue_t, k = None, None, 0
     last_a = None
+    held_steps = 0
     react_idx = None  # action idx of first post-disturbance plan
     done, t = False, 0
     while not done and t < max_steps:
@@ -162,7 +163,9 @@ def rollout_budget(policy, env_name, seed, arm, s, budget,
         row = off + k
         if row < T:
             last_a = unnorm(policy, traj_n[0, row])
-        a = last_a  # hold last action past the horizon end
+        else:
+            held_steps += 1  # past horizon end: repeat the last action
+        a = last_a
         actions.append(a.tolist())
         k += 1
         done = ep.step(a)
@@ -175,6 +178,7 @@ def rollout_budget(policy, env_name, seed, arm, s, budget,
                 total_nfe=int(sum(plan_nfe)), actions=actions,
                 steps=t, success=success, score=ep.score,
                 t_lift=ep.t_lift, react_idx=react_idx,
+                held_steps=held_steps,
                 reaction_jump=jump_at(
                     actions, react_idx, 3 if env_name == "lift" else None))
 
@@ -183,10 +187,11 @@ def rollout_budget(policy, env_name, seed, arm, s, budget,
 
 def rollout_longchunk(policy, env_name, seed, arm, s,
                       update_step, impulse, max_steps, device,
-                      video_path, obs_eef_target, abs_action=False):
+                      video_path, obs_eef_target, abs_action=False,
+                      react_delay=1):
     """Open-loop execution of the whole plan tail (n_exec = T - off).
-    r2 protocol: disturb at U, both arms react at R=U+1 with post-
-    disturbance obs; afterwards fresh plans every n_exec.
+    r2 protocol: disturb at U, both arms react at R=U+react_delay with
+    post-disturbance obs; afterwards fresh plans every n_exec.
 
     arm: 'replan', 'rd' (s in (0,1]), 'nodist_full' (no disturbance,
          n_exec = T-off), 'nodist_default' (no disturbance,
@@ -201,7 +206,7 @@ def rollout_longchunk(policy, env_name, seed, arm, s,
     disturbed = arm not in ("nodist_full", "nodist_default")
     n_exec = policy.n_action_steps if arm == "nodist_default" \
         else T - off
-    react_step = update_step + 1 if disturbed else None
+    react_step = update_step + react_delay if disturbed else None
 
     actions, plan_ts, plan_nfe = [], [], []
     updates = []
@@ -213,7 +218,10 @@ def rollout_longchunk(policy, env_name, seed, arm, s,
 
         if disturbed and t == react_step:
             obs_t = obs_tensor(ep.obs_deque, device)
-            if arm == "rd" and traj_n is not None and off + k < T:
+            if arm == "rd" and traj_n is not None:
+                assert off + k < T, (
+                    f"rd arm at R={react_step}: no un-executed tail "
+                    f"(off={off}, k={k}, T={T})")
                 init = shift_traj(traj_n, min(k, T - 1))
                 traj_n, n_steps = predict_rd(policy, {'obs': obs_t},
                                              init, s, gen)
@@ -277,6 +285,12 @@ def run_cell(policy, exp, env_name, seed, args, base):
     if args.update_jitter:
         U += int(np.random.default_rng(seed + 7).integers(
             args.update_jitter))
+    if exp == "longchunk":
+        # R must land strictly inside a plan so the rd arms have a
+        # stale tail to warm-start from
+        n_exec = policy.horizon - exec_offset(policy)
+        if (U + args.react_delay) % n_exec == 0:
+            U += 1
     for run in cell_runs(policy, exp, args):
         arm, s, budget = run
         arm_tag = arm if arm in ("replan", "vanilla",
@@ -295,12 +309,13 @@ def run_cell(policy, exp, env_name, seed, args, base):
             res = rollout_longchunk(policy, env_name, seed, arm, s,
                                     U, args.impulse,
                                     args.max_steps, args.device, vid,
-                                    args.obs_eef_target, args.abs_action)
+                                    args.obs_eef_target, args.abs_action,
+                                    args.react_delay)
         for k in ("arm", "s", "budget"):
             res.pop(k, None)
         react_idx = res.pop("react_idx", None)
         row = dict(base, arm=arm_tag, s=s, budget=budget,
-                   update_step_eff=U,
+                   update_step_eff=U, react_delay=args.react_delay,
                    react_latency=(react_idx - U
                                   if react_idx is not None else None),
                    **res)
@@ -337,6 +352,10 @@ def main():
     ap.add_argument("--update-jitter", type=int, default=0,
                     help="per-seed uniform jitter added to update_step "
                          "(same for all arms in a cell)")
+    ap.add_argument("--react-delay", type=int, default=1,
+                    help="longchunk: steps between disturbance and the "
+                         "reaction plan (>=2 so n_obs_steps obs are all "
+                         "post-disturbance)")
     ap.add_argument("--impulse", type=float, required=True)
     ap.add_argument("--budgets", default="20,10,5")
     ap.add_argument("--s-list", default="0.2,0.4,0.6,0.8",
