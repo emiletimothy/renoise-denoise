@@ -171,7 +171,7 @@ def lift_cube_z(env):
 
 # ------------------------------------------------------------- env adapters
 
-def make_env(env_name, seed):
+def make_env(env_name, seed, abs_action=False):
     if env_name == "pusht":
         from diffusion_policy.env.pusht.pusht_keypoints_env import (
             PushTKeypointsEnv)
@@ -182,7 +182,7 @@ def make_env(env_name, seed):
         from diffusion_policy.env.block_pushing.block_pushing_multimodal \
             import BlockPushMultimodal
         env = BlockPushMultimodal(control_frequency=10.0, shared_memory=False,
-                                  seed=seed, abs_action=False)
+                                  seed=seed, abs_action=abs_action)
         return env
     if env_name == "lift":
         import robomimic.utils.env_utils as EnvUtils
@@ -394,7 +394,7 @@ def shift_traj(traj_n, k):
 
 def rollout(policy, env_name, seed, impulse, update_step, arm, s,
             max_steps, device, video_path, obs_eef_target, mode="kick",
-            react_delay=1, fps=10):
+            react_delay=1, abs_action=False, fps=10):
     """Roll out the policy. The disturbance lands at ``update_step``; both
     arms react at ``react_step = update_step + react_delay`` once the obs
     deque holds post-disturbance frames.
@@ -405,7 +405,7 @@ def rollout(policy, env_name, seed, impulse, update_step, arm, s,
     """
     import imageio.v2 as imageio
 
-    env = make_env(env_name, seed)
+    env = make_env(env_name, seed, abs_action)
     Do = int(policy.normalizer['obs'].params_dict['scale'].numel())
     obs = get_obs(env_name, env.reset(), Do, obs_eef_target)
     policy.reset()
@@ -521,8 +521,13 @@ def main():
 
     policy, cfg = load_policy(args.ckpt, args.device)
     obs_eef_target = True
+    abs_action = False
     try:
         obs_eef_target = bool(cfg.task.obs_eef_target)
+    except Exception:
+        pass
+    try:
+        abs_action = bool(cfg.task.env_runner.get('abs_action', False))
     except Exception:
         pass
 
@@ -538,7 +543,8 @@ def main():
         vid = os.path.join(out_dir, "replan.mp4")
         res = rollout(policy, args.env, seed, impulse, args.update_step,
                       "replan", 0.0, args.max_steps, args.device, vid,
-                      obs_eef_target, args.disturb, args.react_delay)
+                      obs_eef_target, args.disturb, args.react_delay,
+                      abs_action)
         with open(os.path.join(out_dir, "replan.json"), "w") as f:
             json.dump(dict(base, arm="replan", s=0.0, **res), f)
         print(f"{tag}/replan: {res['steps']} steps "
@@ -549,7 +555,8 @@ def main():
             vid = os.path.join(out_dir, f"{arm}.mp4")
             res = rollout(policy, args.env, seed, impulse, args.update_step,
                           "rd", s, args.max_steps, args.device, vid,
-                          obs_eef_target, args.disturb, args.react_delay)
+                          obs_eef_target, args.disturb, args.react_delay,
+                          abs_action)
             with open(os.path.join(out_dir, f"{arm}.json"), "w") as f:
                 json.dump(dict(base, arm="rd", s=s, **res), f)
             print(f"{tag}/{arm}: {res['steps']} steps "

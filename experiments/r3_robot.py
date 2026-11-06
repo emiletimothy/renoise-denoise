@@ -44,9 +44,9 @@ class Episode:
     """Env + obs deque + score tracking shared by both experiments."""
 
     def __init__(self, env_name, policy, seed, device, obs_eef_target,
-                 video_path=None):
+                 video_path=None, abs_action=False):
         self.env_name = env_name
-        self.env = make_env(env_name, seed)
+        self.env = make_env(env_name, seed, abs_action)
         self.Do = int(
             policy.normalizer['obs'].params_dict['scale'].numel())
         obs = get_obs(env_name, self.env.reset(), self.Do, obs_eef_target)
@@ -56,6 +56,8 @@ class Episode:
         self.device = device
         self.obs_eef_target = obs_eef_target
         self.score = 0.0
+        self.t = 0
+        self.t_lift = None
         self.cube_z0 = lift_cube_z(self.env) if env_name == "lift" else 0.0
         self.writer = None
         if video_path:
@@ -70,8 +72,11 @@ class Episode:
         if self.env_name == "pusht":
             self.score = max(self.score, float(reward))
         elif self.env_name == "lift":
-            self.score = max(self.score,
-                             lift_cube_z(self.env) - self.cube_z0)
+            dz = lift_cube_z(self.env) - self.cube_z0
+            self.score = max(self.score, dz)
+            if self.t_lift is None and dz >= 0.04:
+                self.t_lift = self.t
+        self.t += 1
         if self.writer is not None:
             frame = render_frame(self.env_name, self.env)
             if frame is not None:
@@ -108,7 +113,7 @@ def jump_at(actions, idx, dims=None):
 
 def rollout_budget(policy, env_name, seed, arm, s, budget,
                    update_step, impulse, max_steps, device,
-                   video_path, obs_eef_target):
+                   video_path, obs_eef_target, abs_action=False):
     """Fixed NFE/step budget. plan NFE N -> issue every ceil(N/budget)
     steps. Rows past the horizon end hold the last action.
 
@@ -117,7 +122,7 @@ def rollout_budget(policy, env_name, seed, arm, s, budget,
     The first plan at t=0 is a free fresh plan for every arm.
     """
     ep = Episode(env_name, policy, seed, device, obs_eef_target,
-                 video_path)
+                 video_path, abs_action)
     rng = np.random.default_rng(seed)
     gen = torch.Generator(device=device).manual_seed(seed)
     off = exec_offset(policy)
@@ -150,7 +155,8 @@ def rollout_budget(policy, env_name, seed, arm, s, budget,
             plan_ts.append(t)
             plan_nfe.append(n_steps)
             issue_t, k = t, 0
-            if react_idx is None and t >= update_step:
+            # first plan guaranteed to see the post-disturbance obs
+            if react_idx is None and t > update_step:
                 react_idx = t
 
         row = off + k
@@ -168,6 +174,7 @@ def rollout_budget(policy, env_name, seed, arm, s, budget,
                 n_exec=interval, plan_ts=plan_ts, plan_nfe=plan_nfe,
                 total_nfe=int(sum(plan_nfe)), actions=actions,
                 steps=t, success=success, score=ep.score,
+                t_lift=ep.t_lift, react_idx=react_idx,
                 reaction_jump=jump_at(
                     actions, react_idx, 3 if env_name == "lift" else None))
 
@@ -176,7 +183,7 @@ def rollout_budget(policy, env_name, seed, arm, s, budget,
 
 def rollout_longchunk(policy, env_name, seed, arm, s,
                       update_step, impulse, max_steps, device,
-                      video_path, obs_eef_target):
+                      video_path, obs_eef_target, abs_action=False):
     """Open-loop execution of the whole plan tail (n_exec = T - off).
     r2 protocol: disturb at U, both arms react at R=U+1 with post-
     disturbance obs; afterwards fresh plans every n_exec.
@@ -186,7 +193,7 @@ def rollout_longchunk(policy, env_name, seed, arm, s,
          n_exec = n_action_steps).
     """
     ep = Episode(env_name, policy, seed, device, obs_eef_target,
-                 video_path)
+                 video_path, abs_action)
     rng = np.random.default_rng(seed)
     gen = torch.Generator(device=device).manual_seed(seed)
     off = exec_offset(policy)
@@ -243,7 +250,8 @@ def rollout_longchunk(policy, env_name, seed, arm, s,
                 n_exec=n_exec, plan_ts=plan_ts, plan_nfe=plan_nfe,
                 total_nfe=int(sum(plan_nfe)), actions=actions,
                 updates=updates, steps=t, success=success,
-                score=ep.score,
+                score=ep.score, t_lift=ep.t_lift,
+                react_idx=react_step if disturbed else None,
                 reaction_jump=jump_at(
                     actions, react_step,
                     3 if env_name == "lift" else None))
@@ -264,6 +272,11 @@ def save_row(out_dir, exp, env_name, shard, row, keep_actions):
 def run_cell(policy, exp, env_name, seed, args, base):
     keep = (seed == 100000)
     tag = f"seed{seed}"
+    # per-seed disturbance step, shared across arms in this cell
+    U = args.update_step
+    if args.update_jitter:
+        U += int(np.random.default_rng(seed + 7).integers(
+            args.update_jitter))
     for run in cell_runs(policy, exp, args):
         arm, s, budget = run
         arm_tag = arm if arm in ("replan", "vanilla",
@@ -275,15 +288,22 @@ def run_cell(policy, exp, env_name, seed, args, base):
                if keep else None)
         if exp == "budget":
             res = rollout_budget(policy, env_name, seed, arm, s, budget,
-                                 args.update_step, args.impulse,
+                                 U, args.impulse,
                                  args.max_steps, args.device, vid,
-                                 args.obs_eef_target)
+                                 args.obs_eef_target, args.abs_action)
         else:
             res = rollout_longchunk(policy, env_name, seed, arm, s,
-                                    args.update_step, args.impulse,
+                                    U, args.impulse,
                                     args.max_steps, args.device, vid,
-                                    args.obs_eef_target)
-        row = dict(base, arm=arm_tag, s=s, budget=budget, **res)
+                                    args.obs_eef_target, args.abs_action)
+        for k in ("arm", "s", "budget"):
+            res.pop(k, None)
+        react_idx = res.pop("react_idx", None)
+        row = dict(base, arm=arm_tag, s=s, budget=budget,
+                   update_step_eff=U,
+                   react_latency=(react_idx - U
+                                  if react_idx is not None else None),
+                   **res)
         save_row(args.out, exp, env_name, args.shard, row, keep)
         print(f"{env_name} {exp} seed={seed} b={budget} {arm_tag}: "
               f"{res['steps']} steps success={res['success']} "
@@ -314,6 +334,9 @@ def main():
                     choices=["pusht", "blockpush", "lift"])
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--update-step", type=int, required=True)
+    ap.add_argument("--update-jitter", type=int, default=0,
+                    help="per-seed uniform jitter added to update_step "
+                         "(same for all arms in a cell)")
     ap.add_argument("--impulse", type=float, required=True)
     ap.add_argument("--budgets", default="20,10,5")
     ap.add_argument("--s-list", default="0.2,0.4,0.6,0.8",
@@ -334,8 +357,13 @@ def main():
 
     policy, cfg = load_policy(args.ckpt, args.device)
     args.obs_eef_target = True
+    args.abs_action = False
     try:
         args.obs_eef_target = bool(cfg.task.obs_eef_target)
+    except Exception:
+        pass
+    try:
+        args.abs_action = bool(cfg.task.env_runner.get('abs_action', False))
     except Exception:
         pass
 
