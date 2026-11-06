@@ -82,9 +82,11 @@ def main():
             extra = ["react_latency"] + (["t_lift"] if env == "lift" else [])
             # vanilla appears once per seed; replicate as reference per budget
             rep = []
+            budgets = sorted({r["budget"] for r in rows
+                              if r["budget"] is not None})
             for r in rows:
                 if r["arm"] == "vanilla":
-                    for b in (20.0, 10.0, 5.0):
+                    for b in budgets:
                         rep.append(dict(r, budget=b))
                 else:
                     rep.append(r)
