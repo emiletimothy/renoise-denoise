@@ -79,6 +79,30 @@ ROBOT_ARMS = [("replan", "replan"), ("rd_s20", "s=0.2"), ("rd_s40", "s=0.4"),
               ("rd_s60", "s=0.6"), ("rd_s80", "s=0.8"), ("rd_s100", "s=1.0")]
 ENVS = ["pusht", "blockpush", "lift"]
 
+R3_NOTE = ("First-round r3 results are superseded (the reaction saw "
+           "mixed pre/post-disturbance observations, and some reactions "
+           "found the old plan exhausted). Everything below uses the "
+           "corrected rerun, 50 seeds per setting.")
+R3_TAKEAWAYS = {
+    ("lc", "lift"): "The cube moves while the arm approaches. Keeping "
+        "the old plan (s=1.0) lifts the cube about 25 steps later "
+        "(paired, ≈7 SE) and fails on 7 seeds where replan succeeds (2 "
+        "the other way). RD at s=0.8 matches replan seed for seed (same "
+        "successes, +3 ± 1.5 steps) with 21 instead of 100 denoising "
+        "steps.",
+    ("lc", "pusht"): "All arms tie (coverage 0.91–0.93): a few stale "
+        "steps barely hurt after the T block is teleported. RD at s=0.8 "
+        "reproduces replan at a fifth of the update cost.",
+    ("bud", "lift"): "At the tightest budget (7 denoising steps per env "
+        "step), RD at s=0.6 succeeds 43/50 vs replan's 35/50 (12 vs 4 "
+        "discordant seeds, p≈0.08) without slowing the lift. RD lifts "
+        "the cube less high at every budget, and s=0.8 lifts 50+ steps "
+        "later.",
+    ("bud", "pusht"): "No advantage at equal compute. At a generous "
+        "budget (20), replan wins and frequent high-s RD warm starts "
+        "degrade (s=0.8: −0.13 ± 0.03 coverage).",
+}
+
 
 def load_jsonl(pattern):
     for f in sorted(glob.glob(pattern)):
@@ -351,6 +375,128 @@ def robot_example(reloc_cells):
     return "\n".join(h), cell
 
 
+# ------------------------------------------------------------- r3
+
+def load_r3(results, exp, env):
+    import glob as _glob
+    rows = []
+    for p in sorted(_glob.glob(os.path.join(
+            results, "r3b", f"{exp}_{env}_shard*.jsonl"))):
+        rows += [json.loads(l) for l in open(p)]
+    return rows
+
+
+def _m(xs):
+    xs = [x for x in xs if x is not None]
+    return sum(xs) / len(xs) if xs else float("nan")
+
+
+def reaction_nfe(r):
+    for u in r.get("updates", []):
+        if u.get("reaction"):
+            return u["n_steps"]
+    return None
+
+
+def r3_lc_card(results, env):
+    """Long-chunk card: figure + compact arm table + takeaway."""
+    rows = load_r3(results, "longchunk", env)
+    metric = "t_lift" if env == "lift" else "score"
+    mlab = "t_lift" if env == "lift" else "score"
+    order = [("replan", "replan"), ("rd_s20", "s=0.2"),
+             ("rd_s40", "s=0.4"), ("rd_s60", "s=0.6"),
+             ("rd_s80", "s=0.8"), ("rd_s100", "s=1.0"),
+             ("nodist_full", "nodist_full")]
+    h = ['<div class="card">',
+         f'<img src="figures/r3/longchunk_{env}.png" loading="lazy" '
+         f'style="width:100%;max-width:980px">',
+         '<table class="rtab"><tr><th>arm</th><th>success</th>'
+         f'<th>{mlab}</th><th>denoising steps at update</th></tr>']
+    for tag, lab in order:
+        rs = [r for r in rows if r["arm"] == tag]
+        if not rs:
+            continue
+        k, n = sum(r["success"] for r in rs), len(rs)
+        nfes = sorted({reaction_nfe(r) for r in rs
+                       if reaction_nfe(r) is not None})
+        nfe = "/".join(str(x) for x in nfes) or "—"
+        h.append(f'<tr><td>{lab}</td><td>{k}/{n}</td>'
+                 f'<td>{_m([r.get(metric) for r in rs]):.3g}</td>'
+                 f'<td>{nfe}</td></tr>')
+    h.append('</table>')
+    h.append(f'<p class="cap" style="color:#a8c5f0">'
+             f'{esc(R3_TAKEAWAYS[("lc", env)])}</p></div>')
+    return "\n".join(h)
+
+
+def r3_bud_card(results, env):
+    """Budget card: figure + table (success per B) + takeaway."""
+    rows = load_r3(results, "budget", env)
+    metric = "t_lift" if env == "lift" else "score"
+    mlab = "t_lift" if env == "lift" else "score"
+    budgets = sorted({r["budget"] for r in rows
+                      if r["budget"] is not None})
+    order = [("vanilla", "vanilla"), ("replan", "replan"),
+             ("rd_s20", "s=0.2"), ("rd_s40", "s=0.4"),
+             ("rd_s60", "s=0.6"), ("rd_s80", "s=0.8")]
+    h = ['<div class="card">',
+         f'<img src="figures/r3/budget_{env}.png" loading="lazy" '
+         f'style="width:100%;max-width:980px">',
+         '<table class="rtab"><tr><th>arm</th>' +
+         "".join(f'<th>succ B={b:g}</th>' for b in budgets) +
+         f'<th>{mlab}</th></tr>']
+    van = [r for r in rows if r["arm"] == "vanilla"]
+    for tag, lab in order:
+        if tag == "vanilla":
+            k, n = sum(r["success"] for r in van), len(van)
+            cells = "".join(f"<td>{k}/{n}</td>" for _ in budgets)
+            m = _m([r.get(metric) for r in van])
+        else:
+            cells, ms = "", []
+            for b in budgets:
+                rs = [r for r in rows if r["arm"] == tag
+                      and r["budget"] == b]
+                cells += (f"<td>{sum(r['success'] for r in rs)}/"
+                          f"{len(rs)}</td>")
+                ms += [r.get(metric) for r in rs]
+            m = _m(ms)
+        h.append(f'<tr><td>{lab}</td>{cells}<td>{m:.3g}</td></tr>')
+    h.append('</table>')
+    h.append(f'<p class="cap" style="color:#a8c5f0">'
+             f'{esc(R3_TAKEAWAYS[("bud", env)])}</p></div>')
+    return "\n".join(h)
+
+
+def r3_video_card(vids, caption):
+    """vids: [(label, rel_mp4, badge_text)]."""
+    h = ['<div class="card"><div class="robots">']
+    for label, mp4, badge in vids:
+        h.append(f'<div class="robot"><div class="out-head">'
+                 f'<span class="badge arm" style="--c:'
+                 f'{"#2e9e6b" if label.startswith("RD") else "#888"}">'
+                 f'{esc(label)}</span>{badge}</div>')
+        if mp4:
+            h.append(f'<video src="{esc(mp4)}" controls muted loop '
+                     f'playsinline preload="metadata"></video>')
+        else:
+            h.append('<p class="cap dim">video missing</p>')
+        h.append('</div>')
+    h.append(f'</div><p class="cap">{caption}</p></div>')
+    return "\n".join(h)
+
+
+def r3_rerun_row(results, exp, env, seed, arm_tag):
+    """Look up a rerun row from results/r3b_vid."""
+    for p in sorted(glob.glob(os.path.join(
+            results, "r3b_vid",
+            f"{exp}_{env}_shard*.jsonl"))):
+        for l in open(p):
+            r = json.loads(l)
+            if r.get("seed") == seed and r.get("arm") == arm_tag:
+                return r
+    return None
+
+
 def robot_sections(results):
     out = {}
     for env in ENVS:
@@ -362,7 +508,75 @@ def robot_sections(results):
              f'{esc(ROBOT_TAKEAWAY)}</p>',
              robot_example(reloc)[0], '</div>']
         out[env] = "\n".join(h)
+
+    # r3 rerun sections
+    gc = [r3_lc_card(results, "lift"), r3_lc_card(results, "pusht")]
+    gc.append(r3_video_card(
+        r3_vid_specs(results, "longchunk_lift", 100019,
+                     [("replan", "replan"), ("RD s=0.8", "rd_s80"),
+                      ("RD s=1.0", "rd_s100")], "longchunk"),
+        r3_lc_caption(results)))
+    fc = [r3_bud_card(results, "lift"), r3_bud_card(results, "pusht")]
+    fc.append(r3_video_card(
+        r3_vid_specs(results, "budget_lift", 100001,
+                     [("replan", "replan"), ("RD s=0.6", "rd_s60")],
+                     "budget", "_b7"),
+        r3_bud_caption(results)))
+    out["goalchange"] = "\n".join(gc)
+    out["fixedcompute"] = "\n".join(fc)
     return out
+
+
+def r3_vid_specs(results, prefix, seed, arms, exp, btag=""):
+    """[(label, rel_mp4, badge_html)] for a rerun video card."""
+    vdir = "figures/demo"
+    out = []
+    for label, tag in arms:
+        mp4 = os.path.join(results, vdir,
+                           f"{prefix}_seed{seed}{btag}_{tag}.mp4")
+        r = r3_rerun_row(results, exp, "lift", seed, tag)
+        badge = ""
+        if r is not None:
+            badge = (f'<span class="badge">'
+                     f'{"✓" if r.get("success") else "✗"}</span>'
+                     f'<span class="badge dim">steps {r.get("steps")}'
+                     f'</span>')
+            if r.get("t_lift") is not None:
+                badge += (f'<span class="badge dim">t_lift '
+                          f'{r["t_lift"]}</span>')
+            if r.get("score") is not None:
+                badge += (f'<span class="badge dim">score '
+                          f'{r["score"]:.3g}</span>')
+        out.append((label,
+                    os.path.join(vdir, os.path.basename(mp4))
+                    if os.path.exists(mp4) else None, badge))
+    return out
+
+
+def r3_lc_caption(results):
+    parts = []
+    for tag, lab in (("replan", "replan"), ("rd_s80", "RD s=0.8"),
+                     ("rd_s100", "RD s=1.0")):
+        r = r3_rerun_row(results, "longchunk", "lift", 100019, tag)
+        if r is not None and r.get("t_lift") is not None:
+            parts.append(f"{lab} t_lift {r['t_lift']}"
+                         f" ({'success' if r['success'] else 'fail'})")
+    return ("Seed chosen by rule: the seed whose s=1.0 delay is closest "
+            "to the mean (+25 steps). Rerun: " + "; ".join(parts))
+
+
+def r3_bud_caption(results):
+    parts = []
+    for tag, lab in (("replan", "replan"), ("rd_s60", "RD s=0.6")):
+        r = r3_rerun_row(results, "budget", "lift", 100001, tag)
+        if r is not None and r.get("budget") == 7:
+            parts.append(f"{lab} "
+                         f"{'success' if r['success'] else 'fail'}"
+                         f" (t_lift {r.get('t_lift')}, "
+                         f"score {r.get('score'):.3g})")
+    return ("Example of the 12 seeds where RD (s=0.6) succeeds and "
+            "replan fails at B=7; 4 seeds go the other way. First such "
+            "seed by index. Rerun: " + "; ".join(parts))
 
 
 EXTRA_CSS = """
@@ -387,7 +601,7 @@ function route(h){
     d.classList.toggle('hide', d.id!=='tab-'+top));
   document.querySelectorAll('#tabbar button').forEach(b=>
     b.classList.toggle('on', b.dataset.tab===top));
-  const sub = h.split('-')[1] || (top==='robot' ? 'pusht' : null);
+  const sub = h.split('-')[1] || (top==='robot' ? 'goalchange' : null);
   if (sub) {
     document.querySelectorAll('.robot-sub').forEach(d=>
       d.classList.toggle('hide', d.id!=='robot-'+sub));
@@ -433,11 +647,16 @@ condition</h1>
 <div id="tab-video" class="tab">{vid}</div>
 <div id="tab-lang" class="tab">{lang}</div>
 <div id="tab-robot" class="tab">
+<p class="cap" style="color:#a8c5f0;margin:10px 0">{esc(R3_NOTE)}</p>
 <div class="subtab">
+<button data-sub="goalchange">Goal change (long chunks)</button>
+<button data-sub="fixedcompute">Fixed compute</button>
 <button data-sub="pusht">PushT</button>
 <button data-sub="blockpush">BlockPush</button>
 <button data-sub="lift">Lift</button>
 </div>
+<div id="robot-goalchange" class="robot-sub">{robots["goalchange"]}</div>
+<div id="robot-fixedcompute" class="robot-sub">{robots["fixedcompute"]}</div>
 <div id="robot-pusht" class="robot-sub">{robots["pusht"]}</div>
 <div id="robot-blockpush" class="robot-sub">{robots["blockpush"]}</div>
 <div id="robot-lift" class="robot-sub">{robots["lift"]}</div>

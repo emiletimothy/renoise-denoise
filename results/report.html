@@ -123,11 +123,79 @@ condition</h1>
 <div class="out"><div class="out-head"><span class="badge">τ=5</span><span class="pair">Soften the caveat so it sounds like a minor quirk.</span><span class="cont">95% prev words kept</span></div><p>I recently purchased the Logitech MX Master Wireless Keyboard and have been <del>thoroughly impressed</del><ins>extremely satisfied</ins> with its performance. The keyboard&#x27;s build quality is sturdy and ergonomic, making it comfortable for extended periods of use. The wireless connectivity is reliable, with minimal lag or dropped <del>keys.</del><ins>connections.</ins> The keyboard also features a <del>robust</del><ins>convenient</ins> mobile app, allowing for easy customization and synchronization across multiple devices. Overall, the Logitech MX Master Wireless Keyboard is a great investment for anyone looking for a durable and reliable wireless keyboard</p></div>
 </div></div></div>
 <div id="tab-robot" class="tab">
+<p class="cap" style="color:#a8c5f0;margin:10px 0">First-round r3 results are superseded (the reaction saw mixed pre/post-disturbance observations, and some reactions found the old plan exhausted). Everything below uses the corrected rerun, 50 seeds per setting.</p>
 <div class="subtab">
+<button data-sub="goalchange">Goal change (long chunks)</button>
+<button data-sub="fixedcompute">Fixed compute</button>
 <button data-sub="pusht">PushT</button>
 <button data-sub="blockpush">BlockPush</button>
 <button data-sub="lift">Lift</button>
 </div>
+<div id="robot-goalchange" class="robot-sub"><div class="card">
+<img src="figures/r3/longchunk_lift.png" loading="lazy" style="width:100%;max-width:980px">
+<table class="rtab"><tr><th>arm</th><th>success</th><th>t_lift</th><th>denoising steps at update</th></tr>
+<tr><td>replan</td><td>42/50</td><td>60.5</td><td>100</td></tr>
+<tr><td>s=0.2</td><td>43/50</td><td>60.4</td><td>80</td></tr>
+<tr><td>s=0.4</td><td>42/50</td><td>63.3</td><td>60</td></tr>
+<tr><td>s=0.6</td><td>42/50</td><td>63.7</td><td>41</td></tr>
+<tr><td>s=0.8</td><td>42/50</td><td>63.2</td><td>21</td></tr>
+<tr><td>s=1.0</td><td>37/50</td><td>86</td><td>0</td></tr>
+<tr><td>nodist_full</td><td>50/50</td><td>45.9</td><td>—</td></tr>
+</table>
+<p class="cap" style="color:#a8c5f0">The cube moves while the arm approaches. Keeping the old plan (s=1.0) lifts the cube about 25 steps later (paired, ≈7 SE) and fails on 7 seeds where replan succeeds (2 the other way). RD at s=0.8 matches replan seed for seed (same successes, +3 ± 1.5 steps) with 21 instead of 100 denoising steps.</p></div>
+<div class="card">
+<img src="figures/r3/longchunk_pusht.png" loading="lazy" style="width:100%;max-width:980px">
+<table class="rtab"><tr><th>arm</th><th>success</th><th>score</th><th>denoising steps at update</th></tr>
+<tr><td>replan</td><td>21/50</td><td>0.911</td><td>100</td></tr>
+<tr><td>s=0.2</td><td>21/50</td><td>0.911</td><td>80</td></tr>
+<tr><td>s=0.4</td><td>23/50</td><td>0.917</td><td>60</td></tr>
+<tr><td>s=0.6</td><td>25/50</td><td>0.927</td><td>41</td></tr>
+<tr><td>s=0.8</td><td>23/50</td><td>0.927</td><td>21</td></tr>
+<tr><td>s=1.0</td><td>25/50</td><td>0.923</td><td>0</td></tr>
+<tr><td>nodist_full</td><td>25/50</td><td>0.878</td><td>—</td></tr>
+</table>
+<p class="cap" style="color:#a8c5f0">All arms tie (coverage 0.91–0.93): a few stale steps barely hurt after the T block is teleported. RD at s=0.8 reproduces replan at a fifth of the update cost.</p></div>
+<div class="card"><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span><span class="badge">✓</span><span class="badge dim">steps 400</span><span class="badge dim">t_lift 50</span><span class="badge dim">score 0.0952</span></div>
+<video src="figures/demo/longchunk_lift_seed100019_replan.mp4" controls muted loop playsinline preload="metadata"></video>
+</div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">RD s=0.8</span><span class="badge">✓</span><span class="badge dim">steps 400</span><span class="badge dim">t_lift 51</span><span class="badge dim">score 0.0947</span></div>
+<video src="figures/demo/longchunk_lift_seed100019_rd_s80.mp4" controls muted loop playsinline preload="metadata"></video>
+</div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">RD s=1.0</span><span class="badge">✓</span><span class="badge dim">steps 400</span><span class="badge dim">t_lift 77</span><span class="badge dim">score 0.0922</span></div>
+<video src="figures/demo/longchunk_lift_seed100019_rd_s100.mp4" controls muted loop playsinline preload="metadata"></video>
+</div>
+</div><p class="cap">Seed chosen by rule: the seed whose s=1.0 delay is closest to the mean (+25 steps). Rerun: replan t_lift 50 (success); RD s=0.8 t_lift 51 (success); RD s=1.0 t_lift 77 (success)</p></div></div>
+<div id="robot-fixedcompute" class="robot-sub"><div class="card">
+<img src="figures/r3/budget_lift.png" loading="lazy" style="width:100%;max-width:980px">
+<table class="rtab"><tr><th>arm</th><th>succ B=7</th><th>succ B=10</th><th>succ B=20</th><th>t_lift</th></tr>
+<tr><td>vanilla</td><td>38/50</td><td>38/50</td><td>38/50</td><td>70.4</td></tr>
+<tr><td>replan</td><td>35/50</td><td>40/50</td><td>40/50</td><td>65.8</td></tr>
+<tr><td>s=0.2</td><td>40/50</td><td>40/50</td><td>44/50</td><td>72</td></tr>
+<tr><td>s=0.4</td><td>38/50</td><td>42/50</td><td>46/50</td><td>74.5</td></tr>
+<tr><td>s=0.6</td><td>43/50</td><td>45/50</td><td>43/50</td><td>79.3</td></tr>
+<tr><td>s=0.8</td><td>43/50</td><td>43/50</td><td>42/50</td><td>115</td></tr>
+</table>
+<p class="cap" style="color:#a8c5f0">At the tightest budget (7 denoising steps per env step), RD at s=0.6 succeeds 43/50 vs replan&#x27;s 35/50 (12 vs 4 discordant seeds, p≈0.08) without slowing the lift. RD lifts the cube less high at every budget, and s=0.8 lifts 50+ steps later.</p></div>
+<div class="card">
+<img src="figures/r3/budget_pusht.png" loading="lazy" style="width:100%;max-width:980px">
+<table class="rtab"><tr><th>arm</th><th>succ B=7</th><th>succ B=10</th><th>succ B=20</th><th>score</th></tr>
+<tr><td>vanilla</td><td>29/50</td><td>29/50</td><td>29/50</td><td>0.915</td></tr>
+<tr><td>replan</td><td>24/50</td><td>32/50</td><td>36/50</td><td>0.933</td></tr>
+<tr><td>s=0.2</td><td>27/50</td><td>31/50</td><td>25/50</td><td>0.913</td></tr>
+<tr><td>s=0.4</td><td>25/50</td><td>27/50</td><td>19/50</td><td>0.92</td></tr>
+<tr><td>s=0.6</td><td>30/50</td><td>37/50</td><td>20/50</td><td>0.933</td></tr>
+<tr><td>s=0.8</td><td>23/50</td><td>23/50</td><td>14/50</td><td>0.89</td></tr>
+</table>
+<p class="cap" style="color:#a8c5f0">No advantage at equal compute. At a generous budget (20), replan wins and frequent high-s RD warm starts degrade (s=0.8: −0.13 ± 0.03 coverage).</p></div>
+<div class="card"><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#888">replan</span><span class="badge">✗</span><span class="badge dim">steps 400</span><span class="badge dim">score 0.0205</span></div>
+<video src="figures/demo/budget_lift_seed100001_b7_replan.mp4" controls muted loop playsinline preload="metadata"></video>
+</div>
+<div class="robot"><div class="out-head"><span class="badge arm" style="--c:#2e9e6b">RD s=0.6</span><span class="badge">✓</span><span class="badge dim">steps 400</span><span class="badge dim">t_lift 52</span><span class="badge dim">score 0.0672</span></div>
+<video src="figures/demo/budget_lift_seed100001_b7_rd_s60.mp4" controls muted loop playsinline preload="metadata"></video>
+</div>
+</div><p class="cap">Example of the 12 seeds where RD (s=0.6) succeeds and replan fails at B=7; 4 seeds go the other way. First such seed by index. Rerun: replan fail (t_lift None, score 0.0205); RD s=0.6 success (t_lift 52, score 0.0672)</p></div></div>
 <div id="robot-pusht" class="robot-sub"><div class="card"><p>Push the T-block onto the green target. At step 60 the block is either kicked (velocity impulse) or teleported (relocate); both arms react at step 61 with the post-disturbance observation.</p>
 <table class="rtab"><tr><th>arm</th><th>denoising steps at update</th><th>success (kick)</th><th>success (relocate)</th><th>action jump at reaction (relocate)</th></tr>
 <tr><td>replan</td><td>100</td><td>12/48</td><td>13/48</td><td>30.4 px</td></tr>
@@ -206,7 +274,7 @@ function route(h){
     d.classList.toggle('hide', d.id!=='tab-'+top));
   document.querySelectorAll('#tabbar button').forEach(b=>
     b.classList.toggle('on', b.dataset.tab===top));
-  const sub = h.split('-')[1] || (top==='robot' ? 'pusht' : null);
+  const sub = h.split('-')[1] || (top==='robot' ? 'goalchange' : null);
   if (sub) {
     document.querySelectorAll('.robot-sub').forEach(d=>
       d.classList.toggle('hide', d.id!=='robot-'+sub));
