@@ -278,7 +278,7 @@ def save_row(out_dir, exp, env_name, shard, row, keep_actions):
 
 
 def run_cell(policy, exp, env_name, seed, args, base):
-    keep = (seed == 100000)
+    keep = (seed in args.video_seeds)
     tag = f"seed{seed}"
     # per-seed disturbance step, shared across arms in this cell
     U = args.update_step
@@ -362,6 +362,9 @@ def main():
                     help="budget: RD arms; longchunk: adds 1.0 if given")
     ap.add_argument("--seed", type=int, default=100000)
     ap.add_argument("--num-seeds", type=int, default=50)
+    ap.add_argument("--video-seeds", default="100000",
+                    help="comma list of seeds that get mp4s + stored "
+                         "actions")
     ap.add_argument("--shard", type=int, default=0)
     ap.add_argument("--num-shards", type=int, default=1)
     ap.add_argument("--max-steps", type=int, default=300)
@@ -373,6 +376,8 @@ def main():
                     re.split(r"[,;]", args.budgets) if x]
     args.s_list = [float(x) for x in
                    re.split(r"[,;]", args.s_list) if x]
+    args.video_seeds = {int(x) for x in
+                        re.split(r"[,;]", args.video_seeds) if x}
 
     policy, cfg = load_policy(args.ckpt, args.device)
     args.obs_eef_target = True
