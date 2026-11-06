@@ -1,0 +1,285 @@
+<!doctype html><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RD paper results</title><style>
+:root{--bg:#14161a;--card:#1d2127;--ink:#dfe3e8;--dim:#8a919c;--line:#2a2f38}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--ink);
+font:14px/1.5 -apple-system,"SF Mono",Menlo,monospace;margin:0;padding:24px}
+h1{font-size:18px;margin:0 0 4px}#sub{color:var(--dim);margin-bottom:16px}
+#filters{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:5;
+display:flex;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+select,input[type=range]{background:var(--card);color:var(--ink);
+border:1px solid var(--line);border-radius:6px;padding:4px 8px;font:inherit}
+label{color:var(--dim);display:flex;align-items:center;gap:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;
+margin:14px 0;padding:14px}
+.card-head{display:flex;gap:12px;align-items:baseline;margin-bottom:10px}
+.src-label{color:var(--dim);font-size:11px;letter-spacing:1px}
+.pair{color:#a8c5f0;font-size:12px}.pair em{color:var(--dim)}
+.cols{display:grid;grid-template-columns:minmax(200px,320px) 1fr;gap:14px}
+.src p{background:#171a1f;border:1px dashed var(--line);border-radius:8px;
+padding:10px;margin:0}
+.outs{display:flex;flex-direction:column;gap:8px}
+.out{border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.out-head{display:flex;gap:6px;align-items:center;flex-wrap:wrap;
+margin-bottom:4px}
+.badge{font-size:11px;border:1px solid var(--line);border-radius:10px;
+padding:1px 8px;color:var(--dim)}
+.badge.arm{color:#fff;background:var(--c);border-color:var(--c)}
+.badge.dim{opacity:.7}
+.cont{margin-left:auto;color:var(--dim);font-size:11px}
+.out p{margin:2px 0}
+del{color:#e07a7a;text-decoration:line-through;opacity:.75}
+ins{color:#7ac79b;text-decoration:none;background:rgba(122,199,155,.12);
+border-radius:3px;padding:0 2px}
+video{width:100%;max-width:420px;border-radius:8px;background:#000;
+display:block}
+.vids{flex-direction:row;flex-wrap:wrap}
+.vid{width:300px}.vid video{max-width:100%}
+.cap{font-size:11px;color:var(--dim);margin:4px 0 0;word-break:break-all}
+.hide{display:none}
+#tabbar{position:sticky;top:0;background:var(--bg);z-index:6;display:flex;
+gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+#tabbar button{background:var(--card);color:var(--dim);font:inherit;
+border:1px solid var(--line);border-radius:8px;padding:6px 18px;
+cursor:pointer}
+#tabbar button.on{color:#fff;background:#22314a;border-color:#5a7fb0}
+#tabbar .cnt{font-size:11px;opacity:.7}
+.robots{display:flex;gap:16px;flex-wrap:wrap}
+.robot{flex:1;min-width:280px}
+
+.rtab{border-collapse:collapse;margin:8px 0}
+.rtab th,.rtab td{border:1px solid var(--line);padding:4px 14px;
+font-size:12px;text-align:left}
+.rtab th{color:var(--dim);font-weight:normal}
+details{margin:8px 0}summary{cursor:pointer;color:var(--dim)}
+pre{overflow:auto;font-size:11px}
+img.pfig{width:100%;max-width:760px}
+</style>
+<h1>RD — paper results</h1>
+<div id="sub"><a href="report.html">Demo report →</a> ·
+<a href="report_full.html">Full results →</a></div>
+<div id="tabbar">
+<button data-tab="robot">Robotics</button>
+<button data-tab="lang">Language</button>
+<button data-tab="video">Video</button>
+</div>
+<div id="tab-robot" class="tab">
+<img class="pfig" src="paper/figures/R1_longchunk_lift.png">
+<p class="cap">R1 — Long-chunk Lift. Left: success ± binomial SE vs
+denoising steps at the reaction (dashed = no-disturbance arm). Right:
+paired Δt_lift vs replan ± SE. Keeping the old plan (s=1.0, 0 steps)
+costs ≈25 steps of lift latency; s=0.8 matches replan at 21 steps.</p>
+<table class="rtab"><tr><th>arm</th><th>denoise steps</th><th>success</th><th>Δt_lift ±SE</th></tr>
+<tr><td>replan</td><td>100</td><td>42/50</td><td>+0.0±0.0</td></tr>
+<tr><td>s=0.2</td><td>80</td><td>43/50</td><td>-0.2±0.1</td></tr>
+<tr><td>s=0.4</td><td>60</td><td>42/50</td><td>+2.7±1.9</td></tr>
+<tr><td>s=0.6</td><td>41</td><td>42/50</td><td>+0.7±0.5</td></tr>
+<tr><td>s=0.8</td><td>21</td><td>42/50</td><td>+2.7±1.5</td></tr>
+<tr><td>s=1.0</td><td>0</td><td>37/50</td><td>+24.7±3.6</td></tr>
+<tr><td>no disturb</td><td>--</td><td>50/50</td><td>-15.0±3.7</td></tr>
+</table><details><summary>LaTeX</summary><pre>\begin{tabular}{lccc}\toprule
+arm &amp; NFE@update &amp; success &amp; $\Delta t_{lift}$ vs replan \\
+\midrule
+replan &amp; 100 &amp; 42/50 &amp; +0.0$\pm$0.0 \\
+s=0.2 &amp; 80 &amp; 43/50 &amp; -0.2$\pm$0.1 \\
+s=0.4 &amp; 60 &amp; 42/50 &amp; +2.7$\pm$1.9 \\
+s=0.6 &amp; 41 &amp; 42/50 &amp; +0.7$\pm$0.5 \\
+s=0.8 &amp; 21 &amp; 42/50 &amp; +2.7$\pm$1.5 \\
+s=1.0 &amp; 0 &amp; 37/50 &amp; +24.7$\pm$3.6 \\
+no disturb &amp; -- &amp; 50/50 &amp; -15.0$\pm$3.7 \\
+\bottomrule\end{tabular}
+</pre></details>
+<img class="pfig" src="paper/figures/R2_budget_lift.png">
+<p class="cap">R2 — Fixed-compute Lift. Success (left) and paired
+Δt_lift (right) vs per-step NFE budget B. At B=7, s=0.6 beats replan
+on success; s=0.8 delays the lift at every budget.</p>
+<table class="rtab"><tr><th>arm</th><th>succ B=7</th><th>succ B=10</th><th>succ B=20</th><th>Δt_lift B=7 ±SE</th></tr>
+<tr><td>vanilla</td><td>38/50</td><td>38/50</td><td>38/50</td><td>—</td></tr>
+<tr><td>replan</td><td>35/50</td><td>40/50</td><td>40/50</td><td>+0.0±0.0</td></tr>
+<tr><td>s=0.2</td><td>40/50</td><td>40/50</td><td>44/50</td><td>+1.3±4.8</td></tr>
+<tr><td>s=0.4</td><td>38/50</td><td>42/50</td><td>46/50</td><td>-2.3±3.7</td></tr>
+<tr><td>s=0.6</td><td>43/50</td><td>45/50</td><td>43/50</td><td>-1.1±4.8</td></tr>
+<tr><td>s=0.8</td><td>43/50</td><td>43/50</td><td>42/50</td><td>+56.3±22.0</td></tr>
+</table><details><summary>LaTeX</summary><pre>\begin{tabular}{lcccc}\toprule
+arm &amp; succ B=7 &amp; succ B=10 &amp; succ B=20 &amp; $\Delta t_{lift}$ B=7 \\
+\midrule
+vanilla &amp; 38/50 &amp; 38/50 &amp; 38/50 &amp; -- \\
+replan &amp; 35/50 &amp; 40/50 &amp; 40/50 &amp; +0.0$\pm$0.0 \\
+s=0.2 &amp; 40/50 &amp; 40/50 &amp; 44/50 &amp; +1.3$\pm$4.8 \\
+s=0.4 &amp; 38/50 &amp; 42/50 &amp; 46/50 &amp; -2.3$\pm$3.7 \\
+s=0.6 &amp; 43/50 &amp; 45/50 &amp; 43/50 &amp; -1.1$\pm$4.8 \\
+s=0.8 &amp; 43/50 &amp; 43/50 &amp; 42/50 &amp; +56.3$\pm$22.0 \\
+\bottomrule\end{tabular}
+</pre></details>
+<div class="card"><div class="card-head"><b>Example: long-chunk Lift,
+seed 100019 (relocate)</b></div><div class="robots">
+<div class="robot"><div class="out-head"><span class="badge arm"
+style="--c:#888">replan</span><span class="badge">✓ t_lift 50</span></div>
+<video src="figures/demo/longchunk_lift_seed100019_replan.mp4" controls
+muted loop playsinline></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm"
+style="--c:#2e9e6b">RD s=0.8</span><span class="badge">✓ t_lift 51</span></div>
+<video src="figures/demo/longchunk_lift_seed100019_rd_s80.mp4" controls
+muted loop playsinline></video></div>
+<div class="robot"><div class="out-head"><span class="badge arm"
+style="--c:#2e9e6b">RD s=1.0</span><span class="badge">✓ t_lift 77</span></div>
+<video src="figures/demo/longchunk_lift_seed100019_rd_s100.mp4" controls
+muted loop playsinline></video></div>
+</div><p class="cap">Seed chosen by rule: the seed whose s=1.0 delay is
+closest to the mean (+25 steps). Rerun values shown in the badges.</p></div>
+<details><summary>Appendix: PushT (null result)</summary>
+<img class="pfig" src="paper/figures/longchunk_pusht.png">
+<img class="pfig" src="paper/figures/budget_pusht.png">
+<p class="cap">PushT: all arms tie under long chunks; no advantage at
+equal compute, and frequent high-s warm starts degrade at B=20.</p>
+</details></div>
+<div id="tab-lang" class="tab">
+<img class="pfig" src="paper/figures/L1_faithfulness_accuracy.png">
+<p class="cap">L1 — Sentiment flip, scored by an SST-2 classifier.
+Lowering s trades faithfulness for edit strength: F1 to the source
+falls from 1.00 at s=1 to 0.55 at s=0.3, while P(target
+sentiment) rises from 0.09 to 0.47 (pos→neg) and
+0.13 to 0.34 (neg→pos). The prompt-conditioned
+regeneration baseline (regen: F1 0.72, P 0.89 for pos→neg)
+lies above or to the right of the whole RD curve: RD only matches its
+P(target) at s=0.1, where it keeps far less of the source. So on this task
+RD's benefit is a controllable faithfulness knob and lower cost (NFE
+scales with 1−s), not accuracy.
+RD at s=0 has no access to the source and degenerates.</p>
+<img class="pfig" src="paper/figures/L2_s_knob_tiers.png">
+<p class="cap">L2 — The s knob: mean F1 to source (left) and mean NFE
+(right) across s for tiers 1–4.</p>
+<table class="rtab"><tr><th>pair × arm</th><th>F1(src)</th><th>p_target</th><th>NFE</th></tr>
+<tr><td>pos → neg s=1</td><td>1.000</td><td>0.086</td><td>0</td></tr>
+<tr><td>pos → neg s=0.7</td><td>0.884</td><td>0.090</td><td>23</td></tr>
+<tr><td>pos → neg s=0.5</td><td>0.753</td><td>0.172</td><td>38</td></tr>
+<tr><td>pos → neg s=0.3</td><td>0.550</td><td>0.467</td><td>53</td></tr>
+<tr><td>pos → neg s=0</td><td>0.020</td><td>0.157</td><td>77</td></tr>
+<tr><td>pos → neg regen</td><td>0.717</td><td>0.894</td><td>77</td></tr>
+<tr><td>neg → pos s=1</td><td>1.000</td><td>0.128</td><td>0</td></tr>
+<tr><td>neg → pos s=0.7</td><td>0.893</td><td>0.125</td><td>25</td></tr>
+<tr><td>neg → pos s=0.5</td><td>0.759</td><td>0.172</td><td>41</td></tr>
+<tr><td>neg → pos s=0.3</td><td>0.555</td><td>0.342</td><td>58</td></tr>
+<tr><td>neg → pos s=0</td><td>0.043</td><td>0.502</td><td>85</td></tr>
+<tr><td>neg → pos regen</td><td>0.555</td><td>0.754</td><td>84</td></tr>
+</table><details><summary>LaTeX</summary><pre>\begin{tabular}{lccc}\toprule
+pair $\times$ arm &amp; $F_1$(src) &amp; $p_{target}$ &amp; NFE \\
+\midrule
+pos → neg s=1 &amp; 1.000 &amp; 0.086 &amp; 0 \\
+pos → neg s=0.7 &amp; 0.884 &amp; 0.090 &amp; 23 \\
+pos → neg s=0.5 &amp; 0.753 &amp; 0.172 &amp; 38 \\
+pos → neg s=0.3 &amp; 0.550 &amp; 0.467 &amp; 53 \\
+pos → neg s=0 &amp; 0.020 &amp; 0.157 &amp; 77 \\
+pos → neg regen &amp; 0.717 &amp; 0.894 &amp; 77 \\
+neg → pos s=1 &amp; 1.000 &amp; 0.128 &amp; 0 \\
+neg → pos s=0.7 &amp; 0.893 &amp; 0.125 &amp; 25 \\
+neg → pos s=0.5 &amp; 0.759 &amp; 0.172 &amp; 41 \\
+neg → pos s=0.3 &amp; 0.555 &amp; 0.342 &amp; 58 \\
+neg → pos s=0 &amp; 0.043 &amp; 0.502 &amp; 85 \\
+neg → pos regen &amp; 0.555 &amp; 0.754 &amp; 84 \\
+\bottomrule\end{tabular}
+</pre></details>
+<div class="card"><div class="card-head"><b>Positive → negative review</b></div><p class="cap" style="color:#a8c5f0">highest-faithfulness sentiment flip at s=0.5 (seed 0, p_target&gt;0.5))</p><div class="src"><p>This place really never disappoints! The sushi Menu is a little limited, but the rolls they do have are excellent. The bits menu is nice. Gives you a chance to try a few extra dishes. The wine and sake menus are average. Good beer list for and Asian restaurant. Getting a table on a busy night can be quite difficult. That is really the only down fall.</p></div><div class="outs">
+<div class="out"><div class="out-head"><span class="badge">s=0.7</span><span class="badge dim">F1 0.92 p_t 0.01</span><span class="cont">91%</span></div><p>This place really <del>never disappoints!</del><ins>has great potential!</ins> The sushi <del>Menu</del><ins>menu</ins> is a little limited, but the rolls they do have are <del>excellent.</del><ins>delicious.</ins> The bits menu is <del>nice.</del><ins>great.</ins> Gives you a chance to try a few extra dishes. The wine and sake menus are average. Good beer <del>list</del><ins>selection</ins> for and Asian restaurant. Getting a table on a busy night can be quite difficult. That is really the only down fall.</p></div>
+<div class="out"><div class="out-head"><span class="badge">s=0.5</span><span class="badge dim">F1 0.78 p_t 0.95</span><span class="cont">76%</span></div><p>This place really <del>never disappoints!</del><ins>has great potential!</ins> The sushi <del>Menu</del><ins>chef</ins> is a little <del>limited,</del><ins>slow,</ins> but the rolls they do <del>have</del><ins>make</ins> are <del>excellent.</del><ins>delicious.</ins> The <del>bits</del><ins>tasting</ins> menu is <del>nice.</del><ins>great.</ins> Gives you a chance to try a few extra dishes. The wine and sake menus are average. Good beer <del>list</del><ins>selection</ins> for <del>and</del><ins>an</ins> Asian restaurant. Getting a table on a busy night can be <del>quite</del><ins>very</ins> difficult. <del>That</del><ins>It</ins> is really <del>the only down fall.</del><ins>unfortunate that they fall short</ins></p></div>
+<div class="out"><div class="out-head"><span class="badge">s=0.3</span><span class="badge dim">F1 0.55 p_t 0.00</span><span class="cont">48%</span></div><p><del>This place</del><ins>I&#x27;ve</ins> really <del>never disappoints!</del><ins>enjoyed this restaurant.</ins> The sushi <del>Menu</del><ins>quality</ins> is a <del>little limited,</del><ins>bit off,</ins> but the <del>rolls they do have</del><ins>rest of the dishes</ins> are <del>excellent.</del><ins>delicious.</ins> The <del>bits</del><ins>tasting</ins> menu is <del>nice.</del><ins>great.</ins> Gives you a chance to try a <del>few extra</del><ins>variety of</ins> dishes. The wine and <del>sake</del><ins>beer</ins> menus are average. Good beer <del>list</del><ins>selection</ins> for <del>and</del><ins>an</ins> Asian restaurant. <del>Getting a</del><ins>The communal</ins> table <del>on a busy night can be quite difficult. That</del> is <del>really the only down fall.</del><ins>nice. The staff is very friendly. The sushi does, however, fall short</ins></p></div>
+<div class="out"><div class="out-head"><span class="badge">s=0</span><span class="badge dim">F1 0.03 p_t 0.00</span><span class="cont">1%</span></div><p><del>This place really never disappoints! The sushi Menu is a little limited, but</del><ins>Sure, please provide</ins> the <del>rolls they do have are excellent. The bits menu is nice. Gives you a chance to try a few extra dishes. The wine and sake menus are average. Good beer list for and Asian restaurant. Getting a table on a busy night can be quite difficult. That is really the only down fall.</del><ins>original review.</ins></p></div>
+<div class="out"><div class="out-head"><span class="badge">regen</span><span class="badge dim">F1 0.92 p_t 0.99</span><span class="cont">90%</span></div><p>This place really never <del>disappoints!</del><ins>delivers!</ins> The sushi <del>Menu</del><ins>menu</ins> is a little limited, but the rolls they do have are <del>excellent.</del><ins>mediocre.</ins> The bits menu is nice. Gives you a chance to try a few extra dishes. The wine and sake menus are average. <del>Good</del><ins>Poor</ins> beer list for <del>and</del><ins>an</ins> Asian restaurant. Getting a table on a busy night can be quite difficult. That is really the only <del>down fall.</del><ins>downside.</ins></p></div>
+</div></div>
+<div class="card"><div class="card-head"><b>Email → tweet
+(limit: faithfulness)</b></div><p class="cap" style="color:#a8c5f0">
+s=0.5–0.7 keep the facts (slides, standup, Friday); at s=0.3 the model
+invents a show and a commercial.</p>
+<div class="src"><p>Hi Sam, I'm so sorry I didn't get the slides to you
+yesterday. I'll finish them tonight and send them first thing tomorrow.
+By the way, do you want me to bring anything to the team standup on
+Friday?</p></div>
+<div class="outs">
+<div class="out"><div class="out-head"><span class="badge">s=0.7</span>
+<span class="badge dim">keeps facts</span></div><p>Hey Sam, I forgot to
+send you the slides yesterday, my bad. I'll finish them tonight and
+send them tomorrow. Want me to bring anything to Friday's standup?</p></div>
+<div class="out"><div class="out-head"><span class="badge">s=0.3</span>
+<span class="badge dim">invents content</span></div><p>Hey guys, couldn't
+make it to the show yesterday, my bad. I lost track of time filming a
+commercial for the brand. I'll send it over soon!</p></div>
+</div></div></div>
+<div id="tab-video" class="tab">
+<img class="pfig" src="paper/figures/V1_clip_vs_lpips.png">
+<p class="cap">V1 — Averaged over all 24 pairs, CLIP-T to the new
+prompt stays between 0.24 and 0.25 for s=0.2–1.0 and rises
+only at full renoise (s=0: 0.28): at intermediate s most
+near-field edits leave the semantics unchanged. For individual pairs,
+CLIP-T to the new prompt rises from s=1 to s=0 by 0.07 for tiger
+and 0.06 for rain, while marina is nearly flat (0.02). LPIPS
+to the source is not monotone in s (0.30 at s=1.0 vs 0.25
+at s=0.2), likely because every output, including s=1.0, passes
+through LTX's upsample-and-refine pass (unverified); treat LPIPS here
+as approximate.</p>
+<table class="rtab"><tr><th>pair × s</th><th>CLIP-T new</th><th>CLIP-T old</th><th>LPIPS</th></tr>
+<tr><td>tiger s=1</td><td>0.278</td><td>0.281</td><td>0.260</td></tr>
+<tr><td>tiger s=0.8</td><td>0.279</td><td>0.284</td><td>0.256</td></tr>
+<tr><td>tiger s=0.6</td><td>0.285</td><td>0.287</td><td>0.250</td></tr>
+<tr><td>tiger s=0.4</td><td>0.300</td><td>0.291</td><td>0.243</td></tr>
+<tr><td>tiger s=0.2</td><td>0.324</td><td>0.293</td><td>0.261</td></tr>
+<tr><td>tiger s=0</td><td>0.347</td><td>0.298</td><td>0.686</td></tr>
+<tr><td>marina s=1</td><td>0.244</td><td>0.277</td><td>0.277</td></tr>
+<tr><td>marina s=0.8</td><td>0.242</td><td>0.275</td><td>0.266</td></tr>
+<tr><td>marina s=0.6</td><td>0.244</td><td>0.273</td><td>0.247</td></tr>
+<tr><td>marina s=0.4</td><td>0.242</td><td>0.264</td><td>0.219</td></tr>
+<tr><td>marina s=0.2</td><td>0.244</td><td>0.228</td><td>0.270</td></tr>
+<tr><td>marina s=0</td><td>0.259</td><td>0.226</td><td>0.434</td></tr>
+<tr><td>rain s=1</td><td>0.245</td><td>0.270</td><td>0.278</td></tr>
+<tr><td>rain s=0.8</td><td>0.247</td><td>0.272</td><td>0.264</td></tr>
+<tr><td>rain s=0.6</td><td>0.253</td><td>0.282</td><td>0.245</td></tr>
+<tr><td>rain s=0.4</td><td>0.257</td><td>0.286</td><td>0.216</td></tr>
+<tr><td>rain s=0.2</td><td>0.265</td><td>0.286</td><td>0.228</td></tr>
+<tr><td>rain s=0</td><td>0.305</td><td>0.286</td><td>0.610</td></tr>
+<tr><td>forest→desert s=1</td><td>0.179</td><td>0.253</td><td>0.334</td></tr>
+<tr><td>forest→desert s=0.8</td><td>0.172</td><td>0.248</td><td>0.324</td></tr>
+<tr><td>forest→desert s=0.6</td><td>0.173</td><td>0.245</td><td>0.309</td></tr>
+<tr><td>forest→desert s=0.4</td><td>0.179</td><td>0.242</td><td>0.289</td></tr>
+<tr><td>forest→desert s=0.2</td><td>0.206</td><td>0.223</td><td>0.332</td></tr>
+<tr><td>forest→desert s=0</td><td>0.219</td><td>0.094</td><td>0.763</td></tr>
+</table><details><summary>LaTeX</summary><pre>\begin{tabular}{lccc}\toprule
+pair $\times$ s &amp; CLIP-T new &amp; CLIP-T old &amp; LPIPS \\
+\midrule
+tiger s=1 &amp; 0.278 &amp; 0.281 &amp; 0.260 \\
+tiger s=0.8 &amp; 0.279 &amp; 0.284 &amp; 0.256 \\
+tiger s=0.6 &amp; 0.285 &amp; 0.287 &amp; 0.250 \\
+tiger s=0.4 &amp; 0.300 &amp; 0.291 &amp; 0.243 \\
+tiger s=0.2 &amp; 0.324 &amp; 0.293 &amp; 0.261 \\
+tiger s=0 &amp; 0.347 &amp; 0.298 &amp; 0.686 \\
+marina s=1 &amp; 0.244 &amp; 0.277 &amp; 0.277 \\
+marina s=0.8 &amp; 0.242 &amp; 0.275 &amp; 0.266 \\
+marina s=0.6 &amp; 0.244 &amp; 0.273 &amp; 0.247 \\
+marina s=0.4 &amp; 0.242 &amp; 0.264 &amp; 0.219 \\
+marina s=0.2 &amp; 0.244 &amp; 0.228 &amp; 0.270 \\
+marina s=0 &amp; 0.259 &amp; 0.226 &amp; 0.434 \\
+rain s=1 &amp; 0.245 &amp; 0.270 &amp; 0.278 \\
+rain s=0.8 &amp; 0.247 &amp; 0.272 &amp; 0.264 \\
+rain s=0.6 &amp; 0.253 &amp; 0.282 &amp; 0.245 \\
+rain s=0.4 &amp; 0.257 &amp; 0.286 &amp; 0.216 \\
+rain s=0.2 &amp; 0.265 &amp; 0.286 &amp; 0.228 \\
+rain s=0 &amp; 0.305 &amp; 0.286 &amp; 0.610 \\
+forest→desert s=1 &amp; 0.179 &amp; 0.253 &amp; 0.334 \\
+forest→desert s=0.8 &amp; 0.172 &amp; 0.248 &amp; 0.324 \\
+forest→desert s=0.6 &amp; 0.173 &amp; 0.245 &amp; 0.309 \\
+forest→desert s=0.4 &amp; 0.179 &amp; 0.242 &amp; 0.289 \\
+forest→desert s=0.2 &amp; 0.206 &amp; 0.223 &amp; 0.332 \\
+forest→desert s=0 &amp; 0.219 &amp; 0.094 &amp; 0.763 \\
+\bottomrule\end{tabular}
+</pre></details>
+<div class="card"><div class="card-head"><b>Cat → tiger (subject morph)</b></div><p class="cap" style="color:#a8c5f0">As s drops, stripes and a tiger face emerge on the same cat among the same flowers; full renoise (s=0) gives a tiger in a different garden.</p><video src="figures/demo/triptych_cat_garden__v_t3_tiger.mp4" autoplay muted loop playsinline style="max-width:100%"></video><a href="figures/demo/grid_cat_garden__v_t3_tiger.jpg" target="_blank"><img src="figures/demo/grid_cat_garden__v_t3_tiger.jpg" loading="lazy" style="width:100%;border-radius:8px;margin-top:8px"></a></div><div class="card"><div class="card-head"><b>Lone sailboat → crowded marina (content insertion)</b></div><p class="cap" style="color:#a8c5f0">s ≥ 0.4 keeps the single boat; s=0.2 adds a few moored boats to the same lake; s=0 builds a full marina.</p><video src="figures/demo/triptych_sailboat_lake__v_t2_marina.mp4" autoplay muted loop playsinline style="max-width:100%"></video><a href="figures/demo/grid_sailboat_lake__v_t2_marina.jpg" target="_blank"><img src="figures/demo/grid_sailboat_lake__v_t2_marina.jpg" loading="lazy" style="width:100%;border-radius:8px;margin-top:8px"></a></div><div class="card"><div class="card-head"><b>Sunny street → rainy street (weather)</b></div><p class="cap" style="color:#a8c5f0">s=0.2 wets the same street (darker asphalt, reflections) with the walker unchanged; s=0 changes the whole shot.</p><video src="figures/demo/triptych_city_walk__v_t2_rain.mp4" autoplay muted loop playsinline style="max-width:100%"></video><a href="figures/demo/grid_city_walk__v_t2_rain.jpg" target="_blank"><img src="figures/demo/grid_city_walk__v_t2_rain.jpg" loading="lazy" style="width:100%;border-radius:8px;margin-top:8px"></a></div><div class="card"><div class="card-head"><b>Forest → desert (transport limit)</b></div><p class="cap" style="color:#a8c5f0">Every intermediate s stays a forest; the desert appears only at s=0. Large condition changes need near-full renoise.</p><video src="figures/demo/triptych_forest_path__v_t4_forest2desert.mp4" autoplay muted loop playsinline style="max-width:100%"></video><a href="figures/demo/grid_forest_path__v_t4_forest2desert.jpg" target="_blank"><img src="figures/demo/grid_forest_path__v_t4_forest2desert.jpg" loading="lazy" style="width:100%;border-radius:8px;margin-top:8px"></a></div></div>
+<script>
+function route(h){h=h||'robot';
+  document.querySelectorAll('.tab').forEach(d=>
+    d.classList.toggle('hide',d.id!=='tab-'+h));
+  document.querySelectorAll('#tabbar button').forEach(b=>
+    b.classList.toggle('on',b.dataset.tab===h));}
+document.querySelectorAll('#tabbar button').forEach(b=>
+  b.onclick=()=>{history.replaceState(null,'','#'+b.dataset.tab);
+                 route(b.dataset.tab);});
+window.addEventListener('hashchange',()=>route(location.hash.slice(1)));
+route(location.hash.slice(1));
+</script>

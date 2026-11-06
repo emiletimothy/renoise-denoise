@@ -638,7 +638,8 @@ def main():
 <h1>Renoise–Denoise (RD): steering a generated sample to a new
 condition</h1>
 <div id="sub">{esc(INTRO)}<br>
-<a href="report_full.html">Full results →</a></div>
+<a href="report_full.html">Full results →</a> ·
+<a href="paper.html">Paper results →</a></div>
 <div id="tabbar">
 <button data-tab="video">Video</button>
 <button data-tab="lang">Language</button>
