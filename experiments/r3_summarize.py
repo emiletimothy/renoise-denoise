@@ -1,6 +1,6 @@
-"""Summarize r3 robot grids (results/r3/*.jsonl) into per-arm tables.
+"""Summarize r3 robot grids (results/robotics/r3/*.jsonl) into per-arm tables.
 
-    python3 experiments/r3_summarize.py [results/r3]
+    python3 experiments/r3_summarize.py [results/robotics/r3]
 """
 import glob
 import json
@@ -70,7 +70,7 @@ def table(rows, group, extra, ref_arm):
 
 
 def main():
-    d = sys.argv[1] if len(sys.argv) > 1 else "results/r3"
+    d = sys.argv[1] if len(sys.argv) > 1 else "results/robotics/r3"
     for env in ("pusht", "lift"):
         rows = load(d, "budget", env)
         if rows:

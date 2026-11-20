@@ -1,0 +1,28 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{prefix, frames 0--47 (vs.\ source)} & \multicolumn{4}{c}{suffix, frames 48--96} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+ & LPIPS $\downarrow$ & DINO $\downarrow$ & LPIPS & DINO & CLIP-T$\to c'$ $\uparrow$ & worst-frame CLIP-T $\uparrow$ \\
+\midrule
+\multicolumn{7}{l}{\emph{segment-localized field (frames $\ge 48$ editable), conditioning strength of the edited segment}} \\
+0.8 & 0.148\,{\scriptsize$\pm$0.010} & 0.040\,{\scriptsize$\pm$0.005} & 0.158\,{\scriptsize$\pm$0.011} & 0.040\,{\scriptsize$\pm$0.005} & 0.221\,{\scriptsize$\pm$0.012} & 0.211\,{\scriptsize$\pm$0.012} \\
+0.5 & 0.148\,{\scriptsize$\pm$0.010} & 0.042\,{\scriptsize$\pm$0.006} & 0.320\,{\scriptsize$\pm$0.013} & 0.180\,{\scriptsize$\pm$0.010} & 0.223\,{\scriptsize$\pm$0.012} & 0.204\,{\scriptsize$\pm$0.012} \\
+0.3 & 0.149\,{\scriptsize$\pm$0.010} & 0.041\,{\scriptsize$\pm$0.005} & 0.537\,{\scriptsize$\pm$0.009} & 0.539\,{\scriptsize$\pm$0.031} & 0.215\,{\scriptsize$\pm$0.011} & 0.187\,{\scriptsize$\pm$0.012} \\
+\midrule
+\multicolumn{7}{l}{\emph{uniform renoise--denoise, renoising strength $s$}} \\
+0 (source) & 0.000\,{\scriptsize$\pm$0.000} & -0.000\,{\scriptsize$\pm$0.000} & 0.000\,{\scriptsize$\pm$0.000} & -0.000\,{\scriptsize$\pm$0.000} & 0.219\,{\scriptsize$\pm$0.012} & 0.207\,{\scriptsize$\pm$0.012} \\
+0.725 & 0.228\,{\scriptsize$\pm$0.011} & 0.228\,{\scriptsize$\pm$0.039} & 0.233\,{\scriptsize$\pm$0.011} & 0.241\,{\scriptsize$\pm$0.043} & 0.237\,{\scriptsize$\pm$0.013} & 0.224\,{\scriptsize$\pm$0.013} \\
+0.9094 & 0.240\,{\scriptsize$\pm$0.016} & 0.287\,{\scriptsize$\pm$0.049} & 0.244\,{\scriptsize$\pm$0.017} & 0.291\,{\scriptsize$\pm$0.053} & 0.239\,{\scriptsize$\pm$0.012} & 0.224\,{\scriptsize$\pm$0.012} \\
+0.975 & 0.359\,{\scriptsize$\pm$0.037} & 0.381\,{\scriptsize$\pm$0.066} & 0.360\,{\scriptsize$\pm$0.035} & 0.397\,{\scriptsize$\pm$0.068} & 0.266\,{\scriptsize$\pm$0.011} & 0.254\,{\scriptsize$\pm$0.010} \\
+0.9812 & 0.395\,{\scriptsize$\pm$0.042} & 0.402\,{\scriptsize$\pm$0.066} & 0.397\,{\scriptsize$\pm$0.040} & 0.416\,{\scriptsize$\pm$0.068} & 0.267\,{\scriptsize$\pm$0.011} & 0.254\,{\scriptsize$\pm$0.010} \\
+0.9875 & 0.454\,{\scriptsize$\pm$0.050} & 0.427\,{\scriptsize$\pm$0.065} & 0.456\,{\scriptsize$\pm$0.049} & 0.434\,{\scriptsize$\pm$0.066} & 0.278\,{\scriptsize$\pm$0.010} & 0.268\,{\scriptsize$\pm$0.009} \\
+0.9937 & 0.510\,{\scriptsize$\pm$0.053} & 0.495\,{\scriptsize$\pm$0.065} & 0.513\,{\scriptsize$\pm$0.053} & 0.500\,{\scriptsize$\pm$0.065} & 0.278\,{\scriptsize$\pm$0.012} & 0.266\,{\scriptsize$\pm$0.012} \\
+1 (regen) & 0.577\,{\scriptsize$\pm$0.049} & 0.544\,{\scriptsize$\pm$0.065} & 0.582\,{\scriptsize$\pm$0.047} & 0.554\,{\scriptsize$\pm$0.066} & 0.277\,{\scriptsize$\pm$0.012} & 0.266\,{\scriptsize$\pm$0.011} \\
+\bottomrule
+\end{tabular}
+\caption{Segment-localized editing (15 pairs, seed 0; mean $\pm$ s.e.). The field keeps frames 0--47 as a hard conditioning item and conditions frames 48--96 on the source at the given strength (higher = more preserved), using LTX-Video's native conditioning API. Uniform RD renoises every frame to $s$. The field keeps the prefix closer to the source than any uniform RD setting (its residual prefix LPIPS comes from the VAE round trip), but at no tested strength does its suffix move toward the new prompt (the source's suffix CLIP-T is 0.219).}
+\label{tab:video_window}
+\end{table*}

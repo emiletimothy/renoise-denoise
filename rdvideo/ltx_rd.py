@@ -9,11 +9,10 @@ Sigma convention in this codebase: 1.0 = pure noise, 0 = clean.
 
 - ``generate``      : from-scratch generation (sigma schedule from cfg)
 - ``rd_edit``       : media_items + truncated timesteps -> partial-renoise edit
-- ``swap_edit``     : two-stage call = naive mid-trajectory condition swap
-                      (stage 1 denoises c_old to sigma_swap in latent space;
-                      stage 2 continues under c_new with prepare_latents
-                      patched to a pass-through so the partial latent isn't
-                      re-noised)
+- ``swap_edit``     : single multi-scale call; transformer forward patched so
+                      first-pass steps above sigma_swap run under c_old's
+                      embeddings, steps at/below sigma_swap under c_new —
+                      one continuous trajectory, prompt swaps mid-pass
 - ``field_edit``    : per-segment noise field via conditioning_items
                       (per-segment ConditioningItem strengths)
 """
@@ -67,11 +66,27 @@ def inner(pipeline):
 
 # ------------------------------------------------------------ plumbing
 
+_SIGMA_TOL = 1e-4
+
+
 def _steps_below(schedule, sigma):
     """Schedule steps (descending) at or below ``sigma``; always returns at
     least the smallest step so a denoise pass always runs."""
-    ts = [t for t in schedule if t <= sigma]
+    ts = [t for t in schedule if t <= sigma + _SIGMA_TOL]
     return ts if ts else schedule[-1:]
+
+
+def check_sigma(schedule, sigma):
+    """rd_edit noises the media to exactly ``sigma`` and must start denoising
+    at that same timestep. The distilled model only accepts its own schedule
+    timesteps, so ``sigma`` has to be one of them; otherwise the latent would
+    be noised to one level and denoised as if it were at another."""
+    for t in schedule:
+        if abs(t - sigma) <= _SIGMA_TOL:
+            return t
+    raise ValueError(
+        f"renoise sigma={sigma:.4f} is not a first-pass schedule step "
+        f"{list(schedule)}; pass s = 1 - step for one of these steps")
 
 
 def _steps_above(schedule, sigma):
@@ -298,6 +313,7 @@ def rd_edit(pipeline, cfg, video_media, prompt_new, s,
         # prepare_latents asserts timestep < 1.0 when media is provided.
         return generate(pipeline, cfg, prompt_new, seed, device,
                         height, width, num_frames, frame_rate)
+    sigma = check_sigma(cfg["first_pass"]["timesteps"], sigma)
     if multiscale:
         vp = inner(pipeline)
         fh, fw = _first_pass_dims(cfg, vp, height, width)
@@ -317,27 +333,98 @@ def rd_edit(pipeline, cfg, video_media, prompt_new, s,
                     media_items=video_media, renoise_sigma=sigma)
 
 
+def _encode_prompt_like(vp, prompt, cfg, device):
+    """Encode ``prompt`` exactly the way pipeline.__call__ does."""
+    return vp.encode_prompt(
+        prompt, True,
+        negative_prompt=cfg.get("negative_prompt", ""),
+        num_images_per_prompt=1,
+        device=device,
+    )
+
+
+@contextlib.contextmanager
+def _swap_prompts(vp, cfg, prompt_old, sigma_swap, device, cap=None):
+    """Patch ``vp.transformer.forward``: any denoising call whose
+    timestep exceeds ``sigma_swap`` runs under ``prompt_old``'s
+    embeddings instead of the pipeline's own (``prompt_new``).
+    Everything at or below ``sigma_swap`` uses the pipeline prompt,
+    so one continuous trajectory passes old -> new at the swap step.
+    ``cap`` optionally records (timestep, 'old'|'new') per call."""
+    tr = vp.transformer
+    orig = tr.forward
+    pe, pm, npe, npm = _encode_prompt_like(
+        vp, prompt_old, cfg, device)
+    if npe is None:
+        npe = torch.zeros_like(pe)
+        npm = torch.zeros_like(pm)
+    old_batch = torch.cat([npe, pe, pe], dim=0)
+    old_mask = torch.cat([npm, pm, pm], dim=0)
+
+    def _resize_eh(eh, am, target_len):
+        if eh.shape[1] == target_len:
+            return eh, am
+        if eh.shape[1] > target_len:
+            return eh[:, :target_len], am[:, :target_len]
+        pad_e = torch.zeros(eh.shape[0], target_len - eh.shape[1],
+                            eh.shape[2], dtype=eh.dtype,
+                            device=eh.device)
+        pad_m = torch.zeros(am.shape[0], target_len - am.shape[1],
+                            dtype=am.dtype, device=am.device)
+        return torch.cat([eh, pad_e], 1), torch.cat([am, pad_m], 1)
+
+    def fwd(*a, **kw):
+        t = kw.get("timestep")
+        eh = kw.get("encoder_hidden_states")
+        use_old = (t is not None and eh is not None and
+                   float(t.max()) > sigma_swap + _SIGMA_TOL / 10)
+        if cap is not None:
+            cap.setdefault("calls", []).append(
+                (float(t.max()) if t is not None else None,
+                 "old" if use_old else "new"))
+        if use_old:
+            b, seq = eh.shape[0], eh.shape[1]
+            oe = old_batch.to(eh.dtype)
+            om = old_mask.to(device=eh.device)
+            # match the pipeline's cond-batch layout [neg, pos, pos]:
+            # take the last b rows so a 1-row batch is the positive prompt
+            if oe.shape[0] >= b:
+                oe, om = oe[-b:], om[-b:]
+            else:
+                reps = -(-b // oe.shape[0])
+                oe = oe.repeat(reps, 1, 1)[-b:]
+                om = om.repeat(reps, 1)[-b:]
+            oe, om = _resize_eh(oe, om, seq)
+            kw = dict(kw, encoder_hidden_states=oe,
+                      encoder_attention_mask=om)
+        return orig(*a, **kw)
+
+    tr.forward = fwd
+    try:
+        yield
+    finally:
+        tr.forward = orig
+
+
 def swap_edit(pipeline, cfg, prompt_old, prompt_new, sigma_swap,
-              seed, device, height, width, num_frames, frame_rate=24):
+              seed, device, height, width, num_frames, frame_rate=24,
+              cap=None):
     """Naive mid-trajectory condition swap: denoise from full noise under
-    ``prompt_old`` down to ``sigma_swap`` (in latent space), then continue
-    under ``prompt_new``."""
+    ``prompt_old`` down to ``sigma_swap``, then continue under
+    ``prompt_new`` — as ONE multi-scale pipeline call (same trajectory
+    machinery as generate()/rd_edit, so outputs are comparable)."""
     vp = inner(pipeline)
     sched = cfg["first_pass"]["timesteps"]
-
-    hi = _steps_above(sched, sigma_swap)
-    if not hi:
-        # swap before any c_old denoising == regenerate under c_new
-        return _call_vp(vp, cfg, prompt_new, sched, seed, device,
-                        height, width, num_frames, frame_rate)
-    lat = _call_vp(vp, cfg, prompt_old, hi, seed, device,
-                   height, width, num_frames, frame_rate,
-                   output_type="latent")
-
-    lo = _steps_below(sched, sigma_swap)
-    return _call_vp(vp, cfg, prompt_new, lo, seed, device,
-                    height, width, num_frames, frame_rate,
-                    latents=lat, no_renoise=True)
+    sigma_swap = check_sigma(sched, sigma_swap)
+    sp2 = cfg.get("second_pass", {}).get("timesteps") or [0.0]
+    assert sigma_swap >= max(sp2) - _SIGMA_TOL, (
+        f"sigma_swap {sigma_swap} below second-pass max "
+        f"{max(sp2)}: swap hook would leak into pass 2")
+    kw = _base_ms_kwargs(cfg, height, width, num_frames, seed, device,
+                         frame_rate, output_type="pt")
+    kw.update(prompt=prompt_new)
+    with _swap_prompts(vp, cfg, prompt_old, sigma_swap, device, cap):
+        return pipeline(**kw).images
 
 
 def field_edit(pipeline, cfg, conditioning_items, prompt_new,

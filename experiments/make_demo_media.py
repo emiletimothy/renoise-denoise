@@ -152,8 +152,8 @@ def make_triptych(clips_dir, src_dir, src, pair, out_path):
 def main():
     root = os.path.join(os.path.dirname(__file__), "..", "results")
     root = os.path.abspath(root)
-    clips_dir = os.path.join(root, "v1_clips")
-    src_dir = os.path.join(root, "source_videos")
+    clips_dir = os.path.join(root, "video", "v1")
+    src_dir = os.path.join(root, "video", "sources")
     out_dir = os.path.join(root, "figures", "demo")
     os.makedirs(out_dir, exist_ok=True)
     print("ffmpeg:", imageio_ffmpeg.get_ffmpeg_exe())

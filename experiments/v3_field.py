@@ -12,7 +12,7 @@ the model's native conditioning API.
 
     python -m experiments.v3_field --config configs/ltxv-2b-0.9.8-distilled.yaml \
         --boundary 48 --s-list 0.3,0.5,0.8 --out results/v3.jsonl \
-        --video-dir results/v3_clips
+        --video-dir results/video/v3
 """
 
 import argparse
@@ -40,9 +40,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--pairs", default="video_pairs.jsonl")
-    ap.add_argument("--sources", default="results/source_videos/sources.jsonl")
+    ap.add_argument("--sources", default="results/video/sources/sources.jsonl")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--video-dir", default="results/v3_clips")
+    ap.add_argument("--video-dir", default="results/video/v3")
     ap.add_argument("--boundary", type=int, default=48,
                     help="frame index where the edit starts")
     ap.add_argument("--s-keep", type=float, default=1.0,

@@ -53,7 +53,7 @@ def main():
     clip, proc, lp = _load_metrics(args.device)
     sources = {r["source_id"]: r for r in
                (json.loads(l) for l in open(
-                   os.path.join(root, "source_videos",
+                   os.path.join(root, "video", "sources",
                                 "sources.jsonl")))}
     media_cache = {}
 

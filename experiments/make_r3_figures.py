@@ -1,4 +1,4 @@
-"""Figures for the r3 robotics rerun (results/r3b) -> results/figures/r3.
+"""Figures for the r3 robotics rerun (results/robotics/r3b) -> results/figures/r3.
 
   longchunk_{lift,pusht}.png : success + paired delta vs reaction NFE
   budget_{lift,pusht}.png    : success + paired delta vs NFE/step budget
@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 
 from experiments.r3_summarize import load, mean, se, paired
 
-RESULTS = "results/r3b"
+RESULTS = "results/robotics/r3b"
 OUT = "results/figures/r3"
 
 # arm tags: rd_sXX -> preservation s = XX/100; x for the longchunk

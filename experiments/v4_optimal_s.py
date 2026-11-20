@@ -14,7 +14,7 @@ first-pass dims). Invariant checks (shared eps, probe y == rd_edit y,
 x-hat_1 hook residual) go to <out>.checks.jsonl.
 
     python -m experiments.v4_optimal_s --config external_LTX-Video/configs/ltxv-2b-0.9.8-distilled.yaml \
-        --out results/v4.jsonl --video-dir results/v4_clips --n-seeds 3
+        --out results/v4.jsonl --video-dir results/video/v4 --n-seeds 3
 """
 
 import argparse
@@ -83,9 +83,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--pairs", default="video_pairs.jsonl")
-    ap.add_argument("--sources", default="results/source_videos/sources.jsonl")
+    ap.add_argument("--sources", default="results/video/sources/sources.jsonl")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--video-dir", default="results/v4_clips")
+    ap.add_argument("--video-dir", default="results/video/v4")
     ap.add_argument("--n-seeds", type=int, default=1)
     ap.add_argument("--height", type=int, default=512)
     ap.add_argument("--width", type=int, default=768)

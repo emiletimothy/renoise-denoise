@@ -1,0 +1,12 @@
+\begin{table*}[t]\centering\small
+\caption{Instruction: Rewrite the following message as a short public social-media post, keeping only the essential update.. Rows: source, renoise--denoise at increasing renoising strength $s$, and regeneration with the source in the prompt. Words not in the source are in \textcolor{red}{red}.}
+\label{tab:lang_t3_email2tweet}
+\begin{tabularx}{\textwidth}{@{}l X r@{}}
+ & Text & F1$_{\text{src}}$ \\ \toprule
+source & Hi Jess, just saw the apartment listing you sent - it looks amazing! Can we go check it out Saturday morning? I really hope the landlord allows cats because I'm not giving up Miso for anyone lol. & -- \\
+s = 0.2 & Hi Jess, \textcolor{red}{I} saw the apartment listing you \textcolor{red}{posted} - it looks amazing! Can we go check it out Saturday morning? I really hope the landlord allows cats because I'm not giving up \textcolor{red}{Oreo} for anyone lol. & 0.92 \\
+s = 0.4 & Hi Jess, \textcolor{red}{I found} the apartment \textcolor{red}{that} you \textcolor{red}{mentioned} - it looks \textcolor{red}{great!} Can we go check it out Saturday \textcolor{red}{afternoon?} I \textcolor{red}{just} hope the \textcolor{red}{landlord's} cats \textcolor{red}{are friendly and} not giving \textcolor{red}{a weirdo} for \textcolor{red}{a visit.} & 0.61 \\
+s = 0.6 & Hi \textcolor{red}{there, I} just \textcolor{red}{wanted to let} you \textcolor{red}{know} - \textcolor{red}{it's Friday! Can't really} check \textcolor{red}{in on Saturday, but} I \textcolor{red}{do} hope \textcolor{red}{you and your} cats \textcolor{red}{are well and} not giving \textcolor{red}{me Juno} for \textcolor{red}{a name.} & 0.34 \\
+s = 0.8 & \textcolor{red}{Hey friends, I} just \textcolor{red}{got my new phone today - it's amazing! Can't wait to share it with} you \textcolor{red}{all. I hope you like} it \textcolor{red}{too.} I'm not giving \textcolor{red}{away too much though.} & 0.29 \\
+regen & \textcolor{red}{Hey} Jess, just saw the apartment listing - looks amazing! \textcolor{red}{Let's} go check it out Saturday \textcolor{red}{morning.} Really hope the landlord allows \textcolor{red}{cats,} I'm not giving up Miso for \textcolor{red}{anyone! } & 0.83 \\
+\bottomrule\end{tabularx}\end{table*}

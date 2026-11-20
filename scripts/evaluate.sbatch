@@ -10,7 +10,7 @@
 #SBATCH -o /storage/home/hcoda1/2/eanand6/OnlineFlowMatching/logs/%x-%j.out
 
 # Metrics + judge pass over a results file. Usage:
-#   sbatch --export=ALL,ROWS=results/l1.jsonl,JUDGE=1 scripts/evaluate.sbatch
+#   sbatch --export=ALL,ROWS=results/language/l1.jsonl,JUDGE=1 scripts/evaluate.sbatch
 set -e
 module load python/3.11.9 python-venv/1.0
 cd /storage/home/hcoda1/2/eanand6/OnlineFlowMatching

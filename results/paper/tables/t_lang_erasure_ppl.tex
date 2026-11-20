@@ -1,0 +1,26 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+ & NFE & \multicolumn{2}{c}{token F1 to source $\uparrow$} & \multicolumn{2}{c}{$p_\text{target}$ (sentiment edits) $\uparrow$} & PPL \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$s$ & unif.\ / conf. & uniform & confidence & uniform & confidence & uniform \\
+\midrule
+0 (source) & 0 & 1.000 & 1.000 & -- & -- & 44.5\,{\scriptsize$\pm$1.1} \\
+0.1 & 9.1 / 8.6 & 0.961\,{\scriptsize$\pm$0.001} & 0.965\,{\scriptsize$\pm$0.001} & 0.098\,{\scriptsize$\pm$0.014} & 0.110\,{\scriptsize$\pm$0.015} & 41.7\,{\scriptsize$\pm$1.1} \\
+0.2 & 16.3 / 16.4 & 0.931\,{\scriptsize$\pm$0.001} & 0.906\,{\scriptsize$\pm$0.001} & 0.097\,{\scriptsize$\pm$0.014} & 0.091\,{\scriptsize$\pm$0.014} & 39.5\,{\scriptsize$\pm$1.0} \\
+0.3 & 27.0 / 24.1 & 0.860\,{\scriptsize$\pm$0.002} & 0.844\,{\scriptsize$\pm$0.002} & 0.110\,{\scriptsize$\pm$0.015} & 0.109\,{\scriptsize$\pm$0.015} & 35.3\,{\scriptsize$\pm$0.8} \\
+0.4 & 34.2 / 31.8 & 0.802\,{\scriptsize$\pm$0.002} & 0.778\,{\scriptsize$\pm$0.002} & 0.128\,{\scriptsize$\pm$0.016} & 0.131\,{\scriptsize$\pm$0.016} & 32.7\,{\scriptsize$\pm$0.8} \\
+0.5 & 42.0 / 39.4 & 0.730\,{\scriptsize$\pm$0.003} & 0.702\,{\scriptsize$\pm$0.002} & 0.160\,{\scriptsize$\pm$0.018} & 0.217\,{\scriptsize$\pm$0.020} & 29.5\,{\scriptsize$\pm$0.8} \\
+0.6 & 50.0 / 47.1 & 0.617\,{\scriptsize$\pm$0.003} & 0.618\,{\scriptsize$\pm$0.003} & 0.241\,{\scriptsize$\pm$0.021} & 0.311\,{\scriptsize$\pm$0.023} & 24.7\,{\scriptsize$\pm$0.5} \\
+0.7 & 55.4 / 54.7 & 0.540\,{\scriptsize$\pm$0.004} & 0.512\,{\scriptsize$\pm$0.003} & 0.366\,{\scriptsize$\pm$0.024} & 0.402\,{\scriptsize$\pm$0.025} & 22.5\,{\scriptsize$\pm$0.5} \\
+0.8 & 64.1 / 62.4 & 0.376\,{\scriptsize$\pm$0.003} & 0.390\,{\scriptsize$\pm$0.003} & 0.594\,{\scriptsize$\pm$0.025} & 0.561\,{\scriptsize$\pm$0.025} & 15.0\,{\scriptsize$\pm$0.3} \\
+0.9 & 68.7 / 70.1 & 0.296\,{\scriptsize$\pm$0.003} & 0.267\,{\scriptsize$\pm$0.003} & 0.621\,{\scriptsize$\pm$0.025} & 0.667\,{\scriptsize$\pm$0.024} & 11.9\,{\scriptsize$\pm$0.2} \\
+1.0 & 76.6 / 76.8 & 0.047\,{\scriptsize$\pm$0.001} & 0.047\,{\scriptsize$\pm$0.001} & 0.274\,{\scriptsize$\pm$0.018} & 0.293\,{\scriptsize$\pm$0.019} & 26.8\,{\scriptsize$\pm$0.6} \\
+regen (src in prompt) & 76.8 / 76.8 & 0.560\,{\scriptsize$\pm$0.008} & 0.557\,{\scriptsize$\pm$0.008} & 0.569\,{\scriptsize$\pm$0.025} & 0.567\,{\scriptsize$\pm$0.025} & 25.0\,{\scriptsize$\pm$0.8} \\
+\bottomrule
+\end{tabular}
+\caption{Uniform vs.\ confidence-ranked erasure for LLaDA-8B renoise--denoise ($s$ = masking probability; $s{=}1$ masks every source token). Mean $\pm$ s.e.\ over 669 (source, edit) pairs, seed 0; $p_\text{target}$ is the DistilBERT SST-2 probability of the target sentiment, over sentiment edits only. PPL is Qwen2.5-0.5B perplexity of the output (uniform erasure only); the row $s{=}0$ is the unedited source. Regeneration denoises a fully masked canvas with the source appended to the instruction.}
+\label{tab:lang_erasure_ppl}
+\end{table*}

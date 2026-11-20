@@ -20,7 +20,7 @@ export TOKENIZERS_PARALLELISM=false HF_HUB_DISABLE_XET=1
 mkdir -p logs results
 
 python -m experiments.l4_optimal_s \
-  --out results/l4_shard${SLURM_ARRAY_TASK_ID}.jsonl \
+  --out results/language/l4_optimal_s/l4_shard${SLURM_ARRAY_TASK_ID}.jsonl \
   --shard ${SLURM_ARRAY_TASK_ID} --num-shards 4 \
   --sources ${SOURCES:-seed_sources.jsonl} \
   --n-seeds ${N_SEEDS:-5} ${LL_FLAG:-}

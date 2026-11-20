@@ -1,0 +1,30 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{llcccccccc}
+\toprule
+ & & \multicolumn{2}{c}{NFE} & \multicolumn{3}{c}{renoise--denoise} & \multicolumn{3}{c}{conditioning swap} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+ & $\sigma$ & RD & swap & CLIP-T $\uparrow$ & LPIPS $\downarrow$ & DINO $\downarrow$ & CLIP-T $\uparrow$ & LPIPS $\downarrow$ & DINO $\downarrow$ \\
+\midrule
+main pairs, all seeds & 0.9094 & 2+3 & 7+3 & 0.247\,{\scriptsize$\pm$0.007} & 0.318\,{\scriptsize$\pm$0.012} & 0.311\,{\scriptsize$\pm$0.030} & 0.242\,{\scriptsize$\pm$0.008} & 0.545\,{\scriptsize$\pm$0.016} & 0.380\,{\scriptsize$\pm$0.026} \\
+ & 0.975 & 3+3 & 7+3 & 0.270\,{\scriptsize$\pm$0.006} & 0.480\,{\scriptsize$\pm$0.022} & 0.463\,{\scriptsize$\pm$0.034} & 0.267\,{\scriptsize$\pm$0.006} & 0.575\,{\scriptsize$\pm$0.017} & 0.478\,{\scriptsize$\pm$0.034} \\
+ & 0.9937 & 6+3 & 7+3 & 0.274\,{\scriptsize$\pm$0.007} & 0.612\,{\scriptsize$\pm$0.024} & 0.531\,{\scriptsize$\pm$0.034} & 0.274\,{\scriptsize$\pm$0.007} & 0.637\,{\scriptsize$\pm$0.019} & 0.558\,{\scriptsize$\pm$0.035} \\
+\midrule
+main pairs, seed 0 & 0.9094 & 2+3 & 7+3 & 0.239\,{\scriptsize$\pm$0.012} & 0.242\,{\scriptsize$\pm$0.017} & 0.289\,{\scriptsize$\pm$0.051} & 0.248\,{\scriptsize$\pm$0.013} & 0.430\,{\scriptsize$\pm$0.019} & 0.329\,{\scriptsize$\pm$0.054} \\
+ & 0.975 & 3+3 & 7+3 & 0.268\,{\scriptsize$\pm$0.011} & 0.359\,{\scriptsize$\pm$0.036} & 0.389\,{\scriptsize$\pm$0.067} & 0.265\,{\scriptsize$\pm$0.009} & 0.492\,{\scriptsize$\pm$0.031} & 0.426\,{\scriptsize$\pm$0.069} \\
+ & 0.9937 & 6+3 & 7+3 & 0.279\,{\scriptsize$\pm$0.012} & 0.512\,{\scriptsize$\pm$0.053} & 0.498\,{\scriptsize$\pm$0.065} & 0.277\,{\scriptsize$\pm$0.012} & 0.566\,{\scriptsize$\pm$0.041} & 0.510\,{\scriptsize$\pm$0.065} \\
+\midrule
+near-field pairs, all seeds & 0.9094 & 2+3 & 7+3 & 0.266\,{\scriptsize$\pm$0.006} & 0.290\,{\scriptsize$\pm$0.010} & 0.205\,{\scriptsize$\pm$0.020} & 0.256\,{\scriptsize$\pm$0.007} & 0.535\,{\scriptsize$\pm$0.022} & 0.311\,{\scriptsize$\pm$0.022} \\
+ & 0.975 & 3+3 & 7+3 & 0.278\,{\scriptsize$\pm$0.007} & 0.445\,{\scriptsize$\pm$0.021} & 0.343\,{\scriptsize$\pm$0.030} & 0.271\,{\scriptsize$\pm$0.008} & 0.551\,{\scriptsize$\pm$0.021} & 0.367\,{\scriptsize$\pm$0.026} \\
+ & 0.9937 & 6+3 & 7+3 & 0.273\,{\scriptsize$\pm$0.008} & 0.568\,{\scriptsize$\pm$0.018} & 0.432\,{\scriptsize$\pm$0.023} & 0.273\,{\scriptsize$\pm$0.008} & 0.597\,{\scriptsize$\pm$0.019} & 0.433\,{\scriptsize$\pm$0.024} \\
+\midrule
+near-field pairs, seed 0 & 0.9094 & 2+3 & 7+3 & 0.261\,{\scriptsize$\pm$0.011} & 0.242\,{\scriptsize$\pm$0.009} & 0.156\,{\scriptsize$\pm$0.027} & 0.254\,{\scriptsize$\pm$0.010} & 0.409\,{\scriptsize$\pm$0.020} & 0.238\,{\scriptsize$\pm$0.035} \\
+ & 0.975 & 3+3 & 7+3 & 0.276\,{\scriptsize$\pm$0.013} & 0.329\,{\scriptsize$\pm$0.020} & 0.272\,{\scriptsize$\pm$0.043} & 0.271\,{\scriptsize$\pm$0.013} & 0.432\,{\scriptsize$\pm$0.023} & 0.304\,{\scriptsize$\pm$0.055} \\
+ & 0.9937 & 6+3 & 7+3 & 0.274\,{\scriptsize$\pm$0.014} & 0.479\,{\scriptsize$\pm$0.028} & 0.384\,{\scriptsize$\pm$0.049} & 0.272\,{\scriptsize$\pm$0.015} & 0.513\,{\scriptsize$\pm$0.030} & 0.392\,{\scriptsize$\pm$0.051} \\
+\bottomrule
+\end{tabular}
+\caption{Renoise--denoise vs.\ conditioning swap at matched noise level $\sigma$ (mean $\pm$ s.e.\ over clips). RD noises the source latent to $\sigma$ and denoises the remaining schedule under the new prompt. The swap baseline generates from noise under the original prompt for the schedule steps above $\sigma$ and under the new prompt for the steps at or below $\sigma$, so it always runs the full schedule. CLIP-T is to the new prompt; LPIPS and DINOv2 distance are to the source clip. Sources were generated with seed 0, so the seed-0 swap runs share the source's initial noise (swap's most favourable case).}
+\label{tab:video_swap}
+\end{table*}

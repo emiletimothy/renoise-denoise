@@ -4,7 +4,7 @@ For each (source video, prompt-update) pair, sweep preservation s and save
 edited clips. Arms: rd / regen (s=0) / naive mid-trajectory swap.
 
     python -m experiments.v1_rd_curve --config configs/ltxv-2b-0.9.8-distilled.yaml \
-        --s-list 0,0.3,0.6,0.9 --out results/v1.jsonl --video-dir results/v1_clips
+        --s-list 0,0.025,0.0906,0.275 --out results/v1.jsonl --video-dir results/video/v1
 """
 
 import argparse
@@ -23,12 +23,16 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--pairs", default="video_pairs.jsonl")
-    ap.add_argument("--sources", default="results/source_videos/sources.jsonl")
+    ap.add_argument("--sources", default="results/video/sources/sources.jsonl")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--video-dir", default="results/v1_clips")
-    ap.add_argument("--s-list", default="0,0.2,0.4,0.6,0.8,1.0")
-    ap.add_argument("--swap-at", default="0.5,0.75",
-                    help="sigma_swap values for the naive-swap arm")
+    ap.add_argument("--video-dir", default="results/video/v1")
+    ap.add_argument("--s-list",
+                    default="0,0.0063,0.0125,0.0188,0.025,0.0906,0.275",
+                    help="preservation s; 1-s must be a first-pass schedule "
+                         "step (or s=0 for regen)")
+    ap.add_argument("--swap-at", default="0.9937,0.975,0.9094",
+                    help="sigma_swap values for the naive-swap arm; each must "
+                         "be a first-pass schedule step below 1.0")
     ap.add_argument("--n-seeds", type=int, default=1)
     ap.add_argument("--height", type=int, default=512)
     ap.add_argument("--width", type=int, default=768)
@@ -71,8 +75,8 @@ def main():
                 append_jsonl(args.out, dict(
                     experiment="v1_rd_curve", arm="rd",
                     source_id=p["source_id"], pair_id=p["id"], tier=p["tier"],
-                    c0=p["c0"], instruction=p["c_new"], s=s, seed=seed,
-                    video_path=vpath))
+                    c0=p["c0"], instruction=p["c_new"], s=s,
+                    sigma=round(1 - s, 4), seed=seed, video_path=vpath))
                 print(f"  {p['source_id']} x {p['id']} s={s} -> {vpath}")
 
             for sig in swap_list:

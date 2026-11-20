@@ -1,0 +1,29 @@
+% requires \usepackage{booktabs}
+\begin{table}[t]\centering\small
+\caption{Robotics, long open-loop chunks (50 seeds per arm; the object is relocated mid-episode and the reaction plan is issued 2 steps later). NFE: denoising steps of the reaction plan. Last column: PushT, max block coverage (mean $\pm$ s.e.); Lift, mean first step at which the cube is 4\,cm above its start, with the paired difference to replan in parentheses (seeds where both lifted). Renoising strength $s{=}0$ keeps the old plan; $s{=}1$ is a fresh plan.}
+\label{tab:robot_longchunk}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccl@{}}
+\toprule
+Arm & NFE & Success & Coverage / time-to-lift \\
+\midrule
+\multicolumn{4}{@{}l}{\textit{PushT}} \\
+no disturbance & -- & 25/50 & 0.878 $\pm$ 0.041 \\
+keep old plan ($s{=}0$) & 0 & 25/50 & 0.923 $\pm$ 0.030 \\
+RD $s{=}0.2$ & 21 & 23/50 & 0.927 $\pm$ 0.031 \\
+RD $s{=}0.4$ & 41 & 25/50 & 0.927 $\pm$ 0.030 \\
+RD $s{=}0.6$ & 60 & 23/50 & 0.917 $\pm$ 0.031 \\
+RD $s{=}0.8$ & 80 & 21/50 & 0.911 $\pm$ 0.032 \\
+replan ($s{=}1$) & 100 & 21/50 & 0.911 $\pm$ 0.032 \\
+\addlinespace
+\multicolumn{4}{@{}l}{\textit{Lift}} \\
+no disturbance & -- & 50/50 & 45.9 \\
+keep old plan ($s{=}0$) & 0 & 37/50 & 86.0 (+24.7 $\pm$ 3.6) \\
+RD $s{=}0.2$ & 21 & 42/50 & 63.2 (+2.7 $\pm$ 1.5) \\
+RD $s{=}0.4$ & 41 & 42/50 & 63.7 (+0.7 $\pm$ 0.5) \\
+RD $s{=}0.6$ & 60 & 42/50 & 63.3 (+2.7 $\pm$ 1.9) \\
+RD $s{=}0.8$ & 80 & 43/50 & 60.4 (-0.2 $\pm$ 0.1) \\
+replan ($s{=}1$) & 100 & 42/50 & 60.5 \\
+\bottomrule
+\end{tabular}
+\end{table}

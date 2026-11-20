@@ -9,7 +9,7 @@
 #SBATCH -o /storage/home/hcoda1/2/eanand6/OnlineFlowMatching/logs/%x-%j.out
 
 # PushT robot demos. Usage:
-#   sbatch --export=ALL,ARGS="--ckpt ckpt/pusht.ckpt --out results/r1_demo" scripts/robot_run.sbatch
+#   sbatch --export=ALL,ARGS="--ckpt ckpt/pusht.ckpt --out results/robotics/r1/r1_demo" scripts/robot_run.sbatch
 set -e
 module load python/3.11.9 python-venv/1.0
 cd /storage/home/hcoda1/2/eanand6/OnlineFlowMatching

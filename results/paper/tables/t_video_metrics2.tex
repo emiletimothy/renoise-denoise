@@ -1,0 +1,31 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lccccccc}
+\toprule
+$s$ & NFE & CLIP-T$\to c'$ $\uparrow$ & worst-frame CLIP-T $\uparrow$ & LPIPS $\downarrow$ & DINOv2 dist.\ $\downarrow$ & DINO frame var. & warp err. \\
+\midrule
+\multicolumn{8}{l}{\emph{15 main pairs $\times$ 3 seeds}} \\
+0 (source) & 0 & 0.220\,{\scriptsize$\pm$0.007} & 0.207\,{\scriptsize$\pm$0.007} & 0.000\,{\scriptsize$\pm$0.000} & -0.000\,{\scriptsize$\pm$0.000} & 0.0140\,{\scriptsize$\pm$0.0031} & 0.0066\,{\scriptsize$\pm$0.0005} \\
+0.725 & 1+3 & 0.239\,{\scriptsize$\pm$0.007} & 0.224\,{\scriptsize$\pm$0.007} & 0.259\,{\scriptsize$\pm$0.007} & 0.219\,{\scriptsize$\pm$0.023} & 0.0122\,{\scriptsize$\pm$0.0025} & 0.0064\,{\scriptsize$\pm$0.0005} \\
+0.9094 & 2+3 & 0.247\,{\scriptsize$\pm$0.007} & 0.232\,{\scriptsize$\pm$0.007} & 0.318\,{\scriptsize$\pm$0.012} & 0.311\,{\scriptsize$\pm$0.030} & 0.0135\,{\scriptsize$\pm$0.0031} & 0.0066\,{\scriptsize$\pm$0.0005} \\
+0.975 & 3+3 & 0.270\,{\scriptsize$\pm$0.006} & 0.253\,{\scriptsize$\pm$0.005} & 0.480\,{\scriptsize$\pm$0.022} & 0.463\,{\scriptsize$\pm$0.034} & 0.0164\,{\scriptsize$\pm$0.0037} & 0.0071\,{\scriptsize$\pm$0.0005} \\
+0.9812 & 4+3 & 0.269\,{\scriptsize$\pm$0.006} & 0.253\,{\scriptsize$\pm$0.006} & 0.517\,{\scriptsize$\pm$0.023} & 0.478\,{\scriptsize$\pm$0.034} & 0.0171\,{\scriptsize$\pm$0.0039} & 0.0070\,{\scriptsize$\pm$0.0006} \\
+0.9875 & 5+3 & 0.272\,{\scriptsize$\pm$0.006} & 0.254\,{\scriptsize$\pm$0.006} & 0.567\,{\scriptsize$\pm$0.024} & 0.502\,{\scriptsize$\pm$0.034} & 0.0168\,{\scriptsize$\pm$0.0034} & 0.0071\,{\scriptsize$\pm$0.0007} \\
+0.9937 & 6+3 & 0.274\,{\scriptsize$\pm$0.007} & 0.257\,{\scriptsize$\pm$0.007} & 0.612\,{\scriptsize$\pm$0.024} & 0.531\,{\scriptsize$\pm$0.034} & 0.0169\,{\scriptsize$\pm$0.0033} & 0.0076\,{\scriptsize$\pm$0.0008} \\
+1 (regen) & 7+3 & 0.272\,{\scriptsize$\pm$0.007} & 0.256\,{\scriptsize$\pm$0.006} & 0.653\,{\scriptsize$\pm$0.021} & 0.576\,{\scriptsize$\pm$0.034} & 0.0167\,{\scriptsize$\pm$0.0038} & 0.0072\,{\scriptsize$\pm$0.0007} \\
+\midrule
+\multicolumn{8}{l}{\emph{9 near-field pairs $\times$ 3 seeds}} \\
+0 (source) & 0 & 0.245\,{\scriptsize$\pm$0.005} & 0.229\,{\scriptsize$\pm$0.005} & 0.000\,{\scriptsize$\pm$0.000} & 0.000\,{\scriptsize$\pm$0.000} & 0.0017\,{\scriptsize$\pm$0.0006} & 0.0037\,{\scriptsize$\pm$0.0003} \\
+0.725 & 1+3 & 0.255\,{\scriptsize$\pm$0.005} & 0.240\,{\scriptsize$\pm$0.004} & 0.230\,{\scriptsize$\pm$0.006} & 0.105\,{\scriptsize$\pm$0.006} & 0.0019\,{\scriptsize$\pm$0.0006} & 0.0037\,{\scriptsize$\pm$0.0003} \\
+0.9094 & 2+3 & 0.266\,{\scriptsize$\pm$0.006} & 0.254\,{\scriptsize$\pm$0.006} & 0.290\,{\scriptsize$\pm$0.010} & 0.205\,{\scriptsize$\pm$0.020} & 0.0018\,{\scriptsize$\pm$0.0005} & 0.0039\,{\scriptsize$\pm$0.0003} \\
+0.975 & 3+3 & 0.278\,{\scriptsize$\pm$0.007} & 0.258\,{\scriptsize$\pm$0.005} & 0.445\,{\scriptsize$\pm$0.021} & 0.343\,{\scriptsize$\pm$0.030} & 0.0024\,{\scriptsize$\pm$0.0005} & 0.0041\,{\scriptsize$\pm$0.0003} \\
+0.9812 & 4+3 & 0.277\,{\scriptsize$\pm$0.007} & 0.262\,{\scriptsize$\pm$0.006} & 0.475\,{\scriptsize$\pm$0.020} & 0.359\,{\scriptsize$\pm$0.026} & 0.0023\,{\scriptsize$\pm$0.0005} & 0.0042\,{\scriptsize$\pm$0.0003} \\
+0.9875 & 5+3 & 0.276\,{\scriptsize$\pm$0.007} & 0.263\,{\scriptsize$\pm$0.007} & 0.521\,{\scriptsize$\pm$0.021} & 0.385\,{\scriptsize$\pm$0.026} & 0.0033\,{\scriptsize$\pm$0.0007} & 0.0045\,{\scriptsize$\pm$0.0003} \\
+0.9937 & 6+3 & 0.273\,{\scriptsize$\pm$0.008} & 0.262\,{\scriptsize$\pm$0.007} & 0.568\,{\scriptsize$\pm$0.018} & 0.432\,{\scriptsize$\pm$0.023} & 0.0033\,{\scriptsize$\pm$0.0005} & 0.0052\,{\scriptsize$\pm$0.0004} \\
+1 (regen) & 7+3 & 0.270\,{\scriptsize$\pm$0.008} & 0.259\,{\scriptsize$\pm$0.009} & 0.614\,{\scriptsize$\pm$0.018} & 0.467\,{\scriptsize$\pm$0.025} & 0.0046\,{\scriptsize$\pm$0.0008} & 0.0060\,{\scriptsize$\pm$0.0006} \\
+\bottomrule
+\end{tabular}
+\caption{Extended video metrics for renoise--denoise on LTX-Video (mean $\pm$ s.e.\ over clips). CLIP-T (ViT-L/14) to the new prompt is averaged over 16 frames; worst-frame CLIP-T is the minimum over those frames. LPIPS (AlexNet) and DINOv2-base CLS distance ($1-\cos$, per frame) are measured against the source clip. Temporal consistency: DINO frame var.\ is the mean $1-\cos$ between consecutive-frame DINOv2 embeddings; warp err.\ is the mean $L_1$ error (pixels in $[0,1]$) after warping each frame onto the next with RAFT backward flow, excluding occluded pixels (forward--backward check). All metrics read the stored mp4s with the same loader, so the source row is $0$ by construction; every edited clip also passes through the VAE and the refinement pass, which accounts for part of the distance even at the lowest $s$. NFE: first-pass + refinement steps; first-pass steps run at $2/3$ resolution.}
+\label{tab:video_metrics2}
+\end{table*}

@@ -8,13 +8,13 @@ exp=longchunk — CNN ckpts, each plan's full tail executed open-loop
                a stale plan costs real time.
 
 One JSON row per rollout is appended to
-{out}/{exp}_{env}_shard{K}.jsonl (under results/r3/ so the full-report
+{out}/{exp}_{env}_shard{K}.jsonl (under results/robotics/r3/ so the full-report
 root glob does not pick it up). Videos + stored actions only for
 seed 100000 -> {out}/media/{exp}_{env}_{tag}_{arm}.mp4.
 
     python -m experiments.r3_robot --exp budget --env pusht \
         --ckpt ckpt/pusht.ckpt --update-step 60 --impulse 100 \
-        --budgets 20,10,5 --s-list 0.2,0.4,0.6,0.8 --out results/r3
+        --budgets 20,10,5 --s-list 0.2,0.4,0.6,0.8 --out results/robotics/r3
 """
 
 import argparse

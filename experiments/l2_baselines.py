@@ -11,7 +11,7 @@ Arms (all inside the same sampler):
 The AR-rewrite baseline is produced separately by rdlang/judge.py --task rewrite.
 
 Example:
-    python -m experiments.l2_baselines --out results/l2.jsonl --n-seeds 3
+    python -m experiments.l2_baselines --out results/language/l2_baselines/l2.jsonl --n-seeds 3
 """
 
 from rdlang.io import read_jsonl, data_path, now

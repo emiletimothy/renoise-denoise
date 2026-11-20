@@ -1,6 +1,6 @@
 """Paper metrics for language RD rows -> results/paper/lang_metrics.jsonl.
 
-One output row per input row in results/l1v_s*.jsonl (canonical set).
+One output row per input row in results/language/rd_sweep_uniform/l1v_s*.jsonl (canonical set).
 f1_src/lev_src use rdlang.metrics; p_target is the SST-2 classifier
 probability of the TARGET sentiment (NEGATIVE for pos2neg/pos_soft,
 POSITIVE for neg2pos), only for the sentiment pairs.
@@ -26,6 +26,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--results", default="results")
     ap.add_argument("--device", default="cuda")
+    ap.add_argument("--rows-glob", default="language/rd_sweep_uniform/l1v_s*.jsonl")
+    ap.add_argument("--out", default="")
     args = ap.parse_args()
 
     from transformers import pipeline
@@ -35,12 +37,13 @@ def main():
         device=0 if args.device == "cuda" else -1,
         truncation=True, max_length=512, top_k=None)
 
-    out_path = os.path.join(args.results, "paper", "lang_metrics.jsonl")
+    out_path = args.out or os.path.join(args.results, "paper",
+                                        "lang_metrics.jsonl")
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     n = 0
     with open(out_path, "w") as fo:
         for fp in sorted(glob.glob(os.path.join(
-                args.results, "l1v_s*.jsonl"))):
+                args.results, args.rows_glob))):
             for line in open(fp):
                 line = line.strip()
                 if not line:

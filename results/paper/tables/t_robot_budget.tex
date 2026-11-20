@@ -1,0 +1,29 @@
+% requires \usepackage{booktabs}
+\begin{table*}[t]\centering\small
+\caption{Robotics, fixed compute budget: each arm spends at most $B$ denoising steps per environment step (a plan costing $N$ steps is issued every $\lceil N/B\rceil$ steps; cheap RD updates cannot always use the full budget). 50 seeds per cell. Second column per budget: PushT, mean max block coverage; Lift, mean first step at which the cube is 4\,cm above its start (over episodes that reached it). Vanilla replans every 8 steps with no budget ($\approx$12.5--12.7 NFE/step).}
+\label{tab:robot_budget}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+ & \multicolumn{2}{c}{$B=7$} & \multicolumn{2}{c}{$B=10$} & \multicolumn{2}{c}{$B=20$} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Arm & Success & Cov./$t_\text{lift}$ & Success & Cov./$t_\text{lift}$ & Success & Cov./$t_\text{lift}$ \\
+\midrule
+\multicolumn{7}{@{}l}{\textit{PushT}} \\
+RD $s{=}0.2$ & 23/50 & 0.91 & 23/50 & 0.91 & 14/50 & 0.85 \\
+RD $s{=}0.4$ & 30/50 & 0.94 & 37/50 & 0.97 & 20/50 & 0.89 \\
+RD $s{=}0.6$ & 25/50 & 0.94 & 27/50 & 0.94 & 19/50 & 0.88 \\
+RD $s{=}0.8$ & 27/50 & 0.93 & 31/50 & 0.89 & 25/50 & 0.92 \\
+replan ($s{=}1$) & 24/50 & 0.91 & 32/50 & 0.91 & 36/50 & 0.98 \\
+vanilla (no budget) & 29/50 & 0.92 &  &  &  &  \\
+\addlinespace
+\multicolumn{7}{@{}l}{\textit{Lift}} \\
+RD $s{=}0.2$ & 43/50 & 112 & 43/50 & 112 & 42/50 & 122 \\
+RD $s{=}0.4$ & 43/50 & 67 & 45/50 & 72 & 43/50 & 105 \\
+RD $s{=}0.6$ & 38/50 & 68 & 42/50 & 66 & 46/50 & 96 \\
+RD $s{=}0.8$ & 40/50 & 69 & 40/50 & 68 & 44/50 & 79 \\
+replan ($s{=}1$) & 35/50 & 70 & 40/50 & 64 & 40/50 & 65 \\
+vanilla (no budget) & 38/50 & 70 &  &  &  &  \\
+\bottomrule
+\end{tabular}
+\end{table*}

@@ -10,7 +10,7 @@ the *new* instruction via the model's own MC estimator — a cheap proxy for the
 state for the target distribution).
 
 Example:
-    python -m experiments.l4_optimal_s --out results/l4.jsonl \
+    python -m experiments.l4_optimal_s --out results/language/l4_optimal_s/l4.jsonl \
         --n-seeds 5 --s-list 0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9,1.0
 """
 

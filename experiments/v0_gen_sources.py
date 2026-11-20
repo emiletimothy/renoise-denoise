@@ -28,7 +28,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", required=True)
     ap.add_argument("--pairs", default="video_pairs.jsonl")
-    ap.add_argument("--out-dir", default="results/source_videos")
+    ap.add_argument("--out-dir", default="results/video/sources")
     ap.add_argument("--height", type=int, default=512)
     ap.add_argument("--width", type=int, default=768)
     ap.add_argument("--num-frames", type=int, default=97)

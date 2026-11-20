@@ -1,6 +1,6 @@
 """Smoke-test invariant checker for r2_* result cells.
 
-Usage: python experiments/check_smoke_invariants.py results/smoke_r2
+Usage: python experiments/check_smoke_invariants.py results/robotics/smoke_r2
 Prints one row per cell: action-divergence t vs replan, reaction-update
 (n_steps, s) per arm, post-reaction replan spacing, disturb_info, success.
 """
@@ -59,4 +59,4 @@ def main(root):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else "results/smoke_r2")
+    main(sys.argv[1] if len(sys.argv) > 1 else "results/robotics/smoke_r2")

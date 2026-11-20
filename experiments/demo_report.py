@@ -242,7 +242,7 @@ def reaction_steps(data):
 def load_cells(results, env, mode):
     cells = []
     for d in sorted(glob.glob(os.path.join(
-            results, f"r2_{env}_{mode}_seed*__imp*"))):
+            results, "robotics", "r2", f"r2_{env}_{mode}_seed*__imp*"))):
         m = R2_RE.match(os.path.basename(d))
         if not m or not os.path.isdir(d):
             continue
@@ -381,7 +381,7 @@ def load_r3(results, exp, env):
     import glob as _glob
     rows = []
     for p in sorted(_glob.glob(os.path.join(
-            results, "r3b", f"{exp}_{env}_shard*.jsonl"))):
+            results, "robotics", "r3b", f"{exp}_{env}_shard*.jsonl"))):
         rows += [json.loads(l) for l in open(p)]
     return rows
 
@@ -486,9 +486,9 @@ def r3_video_card(vids, caption):
 
 
 def r3_rerun_row(results, exp, env, seed, arm_tag):
-    """Look up a rerun row from results/r3b_vid."""
+    """Look up a rerun row from results/robotics/r3b_vid."""
     for p in sorted(glob.glob(os.path.join(
-            results, "r3b_vid",
+            results, "robotics", "r3b_vid",
             f"{exp}_{env}_shard*.jsonl"))):
         for l in open(p):
             r = json.loads(l)

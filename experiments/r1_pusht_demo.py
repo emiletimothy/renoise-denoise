@@ -15,11 +15,11 @@ After t=R both arms run the identical vanilla loop (fresh replan whenever
 the n_action_steps chunk is exhausted).
 
 Grid: every (seed, impulse) cell runs replan + each value in --s-list.
-Outputs: {out}/r2_{env}_{disturb}_seed{S}__imp{I}/{replan,rd_sXX}.{json,mp4}
+Outputs: {out}/robotics/r2/r2_{env}_{disturb}_seed{S}__imp{I}/{replan,rd_sXX}.{json,mp4}
 Sharding: --shard/--num-shards slice the (seed, impulse) product.
 
     python -m experiments.r1_pusht_demo --env pusht --ckpt ckpt/pusht.ckpt \
-        --update-step 60 --seed 100000 --s 0.6 --out results/r2_demo
+        --update-step 60 --seed 100000 --s 0.6 --out results
 """
 
 import argparse

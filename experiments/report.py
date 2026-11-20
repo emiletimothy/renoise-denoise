@@ -160,11 +160,11 @@ def jerk_stats(actions, update_step, window=8):
 
 
 def render_robot_cards(root, report_dir):
-    """Each results/r1_*/r2_* dir -> card with players + jerk.
+    """Each results/robotics/{r1,r2}/r*_* dir -> card with players + jerk.
     r2 (post-fix protocol) cards first; r1 dirs are legacy pre-fix runs."""
     cards = []
-    dirs = sorted(glob.glob(os.path.join(root, "r2_*"))) + \
-        sorted(glob.glob(os.path.join(root, "r1_*")))
+    dirs = sorted(glob.glob(os.path.join(root, "robotics", "r2", "r2_*"))) + \
+        sorted(glob.glob(os.path.join(root, "robotics", "r1", "r1_*")))
     for d in dirs:
         if not os.path.isdir(d):
             continue
@@ -311,7 +311,7 @@ def main():
 
     # map source_id -> clip path for video groups
     source_map = {}
-    smap_file = os.path.join(root, "source_videos", "sources.jsonl")
+    smap_file = os.path.join(root, "video", "sources", "sources.jsonl")
     if os.path.exists(smap_file):
         for line in open(smap_file):
             r = json.loads(line)

@@ -1,7 +1,7 @@
 """Paper figures, LaTeX tables and results/paper.html.
 
 Reads:  results/paper/{lang_metrics,video_metrics}.jsonl,
-        results/r3b/*.jsonl, results/l1v_s*.jsonl
+        results/robotics/r3b/*.jsonl, results/language/rd_sweep_uniform/l1v_s*.jsonl
 Writes: results/paper/figures/*.{pdf,png}, results/paper/tables/*.tex,
         results/paper.html
 
@@ -425,7 +425,7 @@ def lang_qual(lang):
                else (r.get("p_target") or 0))
     sid = best["source_id"]
     l1 = [json.loads(l) for p in
-          glob.glob(os.path.join(ROOT, "l1v_s*.jsonl"))
+          glob.glob(os.path.join(ROOT, "language", "rd_sweep_uniform", "l1v_s*.jsonl"))
           for l in open(p)]
     src_txt = next(r["source_text"] for r in l1
                    if r["source_id"] == sid

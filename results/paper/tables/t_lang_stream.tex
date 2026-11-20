@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lccccc}
+\toprule
+ & F1$\to$prev $\uparrow$ & F1$\to$first $\uparrow$ & words & NFE/update & streams \\
+\midrule
+LLaDA RD, $s{=}0.3$ & 0.982\,{\scriptsize$\pm$0.002} & 0.955\,{\scriptsize$\pm$0.004} & 69 & 23.1 & 32 \\
+LLaDA RD, $s{=}0.5$ & 0.923\,{\scriptsize$\pm$0.009} & 0.848\,{\scriptsize$\pm$0.017} & 68 & 39.2 & 32 \\
+LLaDA RD, $s{=}0.7$ & 0.798\,{\scriptsize$\pm$0.015} & 0.655\,{\scriptsize$\pm$0.021} & 67 & 57.8 & 32 \\
+LLaDA regen (prev.\ text in prompt) & 0.866\,{\scriptsize$\pm$0.021} & 0.754\,{\scriptsize$\pm$0.024} & 66 & 96.0 & 32 \\
+AR rewrite (Qwen2.5-7B-Instruct) & 0.773\,{\scriptsize$\pm$0.027} & 0.595\,{\scriptsize$\pm$0.023} & 123 & AR & 16 \\
+\bottomrule
+\end{tabular}
+\caption{Sequential text updates (16 streams of 4--5 instructions after an initial generation). Continuity only: token F1 of each update's output to the previous output and to the stream's first output, averaged over updates (mean $\pm$ s.e.). LLaDA arms use seeds 0--1 (32 stream runs); AR uses one greedy run per stream. These metrics do not measure whether an update was carried out.}
+\label{tab:lang_stream}
+\end{table}

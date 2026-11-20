@@ -117,5 +117,5 @@ Left: mean s\* vs λ. Right: CLIP-T → c′ vs LPIPS for the per-clip and globa
 
 - Raw rows: `results/v4_[0-4].jsonl`; invariant checks: `results/v4_[0-4]_checks.jsonl`
 - Summary: `results/v4_summary.json`, `results/v4_summary.csv`; figure: `results/figures/v4_lambda.png`
-- Clips: on Phoenix at `results/v4_clips/` (not pulled locally)
+- Clips: on Phoenix at `results/video/v4/` (not pulled locally)
 - Code: `experiments/v4_optimal_s.py`, `experiments/v4_analyze.py`, `probe_x1` in `rdvideo/ltx_rd.py`

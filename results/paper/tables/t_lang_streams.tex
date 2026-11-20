@@ -1,0 +1,42 @@
+% requires \usepackage{booktabs,tabularx,array}
+\begin{table*}[t]\centering\small
+\caption{Language prompt streams. Each stream starts from a generation prompt $c_0$; the updates $c_1,\dots,c_T$ arrive one at a time and are applied to the previous output.}
+\label{tab:lang_streams}
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{0.27\textwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Domain & Initial prompt $c_0$ & Updates $c_1 \to \dots \to c_T$ \\
+\midrule
+review & Write a short neutral review of a wireless keyboard you recently bought. & Make the review enthusiastic and positive. $\to$ Mention that the battery lasts for months. $\to$ Make the tone more formal and measured. $\to$ Add a caveat that the Bluetooth pairing is occasionally flaky. $\to$ Soften the caveat so it sounds like a minor quirk. \\
+\addlinespace
+review & Write a short review of a coffee shop you visited. & Make it sound like you were disappointed. $\to$ Mention the espresso was lukewarm. $\to$ Make it slightly more sympathetic toward the staff. $\to$ Turn it into a constructive suggestion rather than a complaint. \\
+\addlinespace
+email & Write a short email asking your manager for a deadline extension on a report. & Make it more formal. $\to$ Add that the delay is due to a vendor missing data. $\to$ Shorten it to two sentences. $\to$ Make it slightly warmer in tone. \\
+\addlinespace
+email & Write a short email inviting a colleague to give a guest lecture in your seminar. & Make it more formal. $\to$ Mention the lecture would be in early December. $\to$ Add that travel expenses will be covered. $\to$ Make the closing warmer and more personal. \\
+\addlinespace
+explainer & Write a short technical explanation of how HTTPS protects web traffic. & Make it friendlier for a non-technical audience. $\to$ Add an analogy about sealed envelopes. $\to$ Shorten it by half. $\to$ End with one concrete piece of advice for a user. \\
+\addlinespace
+explainer & Write a short casual explanation of why the sky is blue. & Make it more precise and technical. $\to$ Mention Rayleigh scattering by name. $\to$ Add a comparison to why sunsets are red. $\to$ Make it sound like a textbook excerpt. \\
+\addlinespace
+story & Write a three-sentence opening of a story about a cartographer who finds a map that doesn't match the coastline. & Make the tone more ominous. $\to$ Introduce a second character watching the cartographer. $\to$ Move the scene to nighttime. $\to$ End with the cartographer hiding the map. \\
+\addlinespace
+story & Write a short paragraph about a retiree who adopts a stray dog. & Make it more humorous. $\to$ Give the dog a ridiculous name. $\to$ Add that the dog immediately destroys something valuable. $\to$ Make the ending warmer. \\
+\addlinespace
+docs & Write a short instruction for how employees should submit expense reports. & Make it more formal. $\to$ Add a deadline of the 5th business day of each month. $\to$ Add a warning that late reports may not be reimbursed. $\to$ Make the tone friendlier while keeping the rules. \\
+\addlinespace
+tweet & Write a short excited post announcing that you just ran your first marathon. & Make it calmer and more reflective. $\to$ Mention your finishing time of 4 hours 12 minutes. $\to$ Thank a friend who trained with you. $\to$ Make it funny instead of sincere. \\
+\addlinespace
+review & Write a short review of a smartphone you have used for a month. & Make the review critical. $\to$ Complain specifically about the camera in low light. $\to$ Soften the review to be mixed rather than negative. $\to$ Add that you would still recommend it at a discount. \\
+\addlinespace
+email & Write a short email to a professor asking about research opportunities. & Make it more formal. $\to$ Mention your background in statistics. $\to$ Ask specifically about a summer position. $\to$ Make it shorter and more direct. \\
+\addlinespace
+explainer & Write a short explanation of how vaccines train the immune system. & Make it more technical. $\to$ Mention antigen-presenting cells by name. $\to$ Simplify it for a ten-year-old reader. $\to$ Add a reassuring closing sentence about side effects. \\
+\addlinespace
+story & Write a short paragraph about a musician performing on a subway platform. & Make it melancholic. $\to$ Mention that nobody is stopping to listen. $\to$ Have one child stop and drop a coin in the case. $\to$ End the paragraph on a hopeful note. \\
+\addlinespace
+docs & Write a short guide for setting up two-factor authentication on a company account. & Make it more formal. $\to$ Add that employees have fourteen days to comply. $\to$ Add a troubleshooting note about lost phones. $\to$ Make the guide friendlier and less corporate. \\
+\addlinespace
+recipe & Write a short recipe for pasta with garlic and olive oil. & Make the instructions more formal and precise. $\to$ Add red pepper flakes to the ingredients. $\to$ Make it sound like a grandmother wrote it. $\to$ Add a note that it pairs well with a crisp white wine. \\
+\bottomrule
+\end{tabularx}
+\end{table*}

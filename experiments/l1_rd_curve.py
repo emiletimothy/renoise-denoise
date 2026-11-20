@@ -5,7 +5,7 @@ preservation level s and record outputs. Eval-time metrics (continuity vs
 faithfulness) yield the paper's headline language figure.
 
 Example:
-    python -m experiments.l1_rd_curve --out results/l1.jsonl \
+    python -m experiments.l1_rd_curve --out results/language/l1.jsonl \
         --s-list 0,0.25,0.5,0.75,1.0 --n-seeds 3
 """
 

@@ -1,0 +1,21 @@
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Method & NFE & token F1 to source $\uparrow$ & $p_\text{target}$ $\uparrow$ \\
+\midrule
+LLaDA RD, $s{=}0.2$ & 16.2 & 0.931\,{\scriptsize$\pm$0.001} & 0.097\,{\scriptsize$\pm$0.014} \\
+LLaDA RD, $s{=}0.4$ & 34.1 & 0.803\,{\scriptsize$\pm$0.003} & 0.123\,{\scriptsize$\pm$0.016} \\
+LLaDA RD, $s{=}0.5$ & 41.9 & 0.731\,{\scriptsize$\pm$0.003} & 0.157\,{\scriptsize$\pm$0.018} \\
+LLaDA RD, $s{=}0.6$ & 49.8 & 0.617\,{\scriptsize$\pm$0.003} & 0.237\,{\scriptsize$\pm$0.021} \\
+LLaDA RD, $s{=}0.8$ & 63.9 & 0.376\,{\scriptsize$\pm$0.003} & 0.591\,{\scriptsize$\pm$0.025} \\
+LLaDA RD, $s{=}0.9$ & 68.7 & 0.296\,{\scriptsize$\pm$0.003} & 0.621\,{\scriptsize$\pm$0.025} \\
+LLaDA regen (src in prompt) & 76.6 & 0.560\,{\scriptsize$\pm$0.008} & 0.567\,{\scriptsize$\pm$0.025} \\
+\midrule
+AR rewrite (Qwen2.5-7B-Instruct) & AR & 0.448\,{\scriptsize$\pm$0.007} & 0.623\,{\scriptsize$\pm$0.025} \\
+\bottomrule
+\end{tabular}
+\caption{Single-edit comparison with an autoregressive rewrite baseline (greedy decoding, one pass, source in the prompt). Mean $\pm$ s.e.\ over 653 (source, edit) pairs, seed 0 for LLaDA; $p_\text{target}$ over sentiment edits only. The AR model is a separate instruction-tuned LLM; its cost is one forward pass per generated token and is not comparable to LLaDA NFE.}
+\label{tab:lang_ar}
+\end{table}

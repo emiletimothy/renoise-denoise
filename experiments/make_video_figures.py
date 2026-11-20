@@ -1,4 +1,4 @@
-"""Build legible RD figures from v1_clips.
+"""Build legible RD figures from video/v1.
 
 For each chosen (source, pair):
   1. s-grid PNG: columns [source | s=.8 .6 .4 .2 | s=0 (regen) | swap0.5],
@@ -118,8 +118,8 @@ def main():
     ap.add_argument("--results", default="results")
     ap.add_argument("--out", default="results/figures")
     args = ap.parse_args()
-    clips = os.path.join(args.results, "v1_clips")
-    src_dir = os.path.join(args.results, "source_videos")
+    clips = os.path.join(args.results, "video", "v1")
+    src_dir = os.path.join(args.results, "video", "sources")
     os.makedirs(args.out, exist_ok=True)
     for src, pair in PAIRS:
         g = make_grid(clips, src_dir, src, pair,

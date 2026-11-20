@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{RD, $s{=}0.975$ (3+3 NFE)} & \multicolumn{2}{c}{regen (7+3 NFE)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ & CLIP-T $\uparrow$ & LPIPS$\to$prev $\downarrow$ & CLIP-T $\uparrow$ & LPIPS$\to$prev $\downarrow$ \\
+\midrule
+first prompt & 0.285\,{\scriptsize$\pm$0.021} & -- & 0.285\,{\scriptsize$\pm$0.021} & -- \\
+update 1 & 0.256\,{\scriptsize$\pm$0.015} & 0.503\,{\scriptsize$\pm$0.037} & 0.264\,{\scriptsize$\pm$0.011} & 0.677\,{\scriptsize$\pm$0.027} \\
+update 2 & 0.237\,{\scriptsize$\pm$0.011} & 0.519\,{\scriptsize$\pm$0.031} & 0.257\,{\scriptsize$\pm$0.008} & 0.628\,{\scriptsize$\pm$0.045} \\
+update 3 & 0.252\,{\scriptsize$\pm$0.005} & 0.518\,{\scriptsize$\pm$0.025} & 0.246\,{\scriptsize$\pm$0.009} & 0.583\,{\scriptsize$\pm$0.035} \\
+\bottomrule
+\end{tabular}
+\caption{Sequential prompt updates on video (6 streams, seed 0; mean $\pm$ s.e.). Each update's prompt accumulates all previous instructions. RD renoises the previous clip to $s{=}0.975$; regeneration samples from scratch under the accumulated prompt. CLIP-T is to the accumulated prompt; LPIPS is to the previous update's clip.}
+\label{tab:video_stream}
+\end{table}

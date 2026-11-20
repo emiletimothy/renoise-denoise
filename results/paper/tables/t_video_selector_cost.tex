@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lccccccccc}
+\toprule
+ & & \multicolumn{3}{c}{total NFE (probes + update)} & \multicolumn{4}{c}{seconds: as implemented / forward-only} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+$\lambda$ & mean $s^*$ & full grid & $m{=}2$ & $m{=}1$ & \multicolumn{2}{c}{H200: impl / fwd-only} & \multicolumn{2}{c}{A100 80GB PCIe: impl / fwd-only} \\
+\midrule
+1.8e-06 & 0.994 & 21.0 & 21.0 & 21.0 & 4.25 / 1.67 & 4.25 / 1.67 & 8.36 / 3.56 & 8.36 / 3.56 \\
+1.0e-03 & 0.970 & 18.7 & 17.4 & 15.2 & 4.15 / 1.57 & 3.31 / 1.43 & 8.17 / 3.37 & 6.56 / 3.08 \\
+2.5e-03 & 0.918 & 17.3 & 14.2 & 12.0 & 4.09 / 1.51 & 2.73 / 1.30 & 8.06 / 3.26 & 5.46 / 2.82 \\
+5.0e-03 & 0.881 & 16.8 & 13.1 & 10.5 & 4.07 / 1.49 & 2.47 / 1.24 & 8.02 / 3.22 & 4.98 / 2.70 \\
+1.6e-02 & 0.657 & 15.6 & 9.7 & 7.7 & 3.91 / 1.33 & 1.89 / 1.02 & 7.67 / 2.87 & 3.84 / 2.22 \\
+1.2e-01 & 0.000 & 12.0 & 4.0 & 2.0 & 3.06 / 0.47 & 0.51 / 0.08 & 5.78 / 0.98 & 0.96 / 0.16 \\
+\midrule
+\multicolumn{2}{l}{regeneration ($s{=}1$)} & \multicolumn{3}{c}{10} & \multicolumn{4}{c}{1.09 & 2.32} \\
+\multicolumn{2}{l}{RD at fixed $s{=}0.975$} & \multicolumn{3}{c}{6} & \multicolumn{4}{c}{1.07 & 2.33} \\
+\bottomrule
+\end{tabular}
+\caption{Cost of selecting the renoising strength with Algorithm 2 on LTX-Video (15 pairs $\times$ 3 seeds). Probing a grid point costs two single-step evaluations ($\hat x_1$ under $c'$ and $c$); candidates are probed in increasing $s$, and early stopping halts after $m$ consecutive increases of $\hat J$. NFE counts are exact replays of the logged probes; the update then runs the schedule steps at or below $s^*$ plus the 3-step refinement pass ($s^*{=}0$ keeps the source at no cost). Seconds combine these counts with median per-call times measured on H200 and A100 80GB PCIe (5 clips $\times$ 3 repeats, 97 frames at $768{\times}512$): probes as implemented re-encode the prompt and source per call; forward-only is a lower bound for a selector that encodes once. H200: probes 0.25\,s (0.039\,s forward-only), RD 0.98--1.20\,s, regen 1.09\,s; A100 80GB PCIe: probes 0.48\,s (0.082\,s forward-only), RD 2.16--2.57\,s, regen 2.32\,s. First-pass evaluations run at $2/3$ resolution and are about $3\times$ cheaper than refinement evaluations, so NFE overstates the probe overhead.}
+\label{tab:video_selector_cost}
+\end{table*}

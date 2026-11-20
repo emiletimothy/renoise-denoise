@@ -7,7 +7,7 @@ update is handled by a fresh AR rewrite that sees the previous text fully.
   --mode seq    : chained rewrite over each stream's updates (L3 comparison)
 
 Example:
-    python -m experiments.ar_baselines --mode seq --out results/l3_ar.jsonl
+    python -m experiments.ar_baselines --mode seq --out results/language/streams/ar_rewrite/l3_ar.jsonl
 """
 
 import difflib
@@ -37,6 +37,8 @@ def main():
     ap.add_argument("--mode", choices=["single", "seq"], required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--model", default="Qwen/Qwen2.5-32B-Instruct")
+    ap.add_argument("--hf", action="store_true",
+                    help="use HF transformers instead of vLLM (fallback)")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--pairs", default="condition_pairs.jsonl")
@@ -44,11 +46,40 @@ def main():
     ap.add_argument("--streams", default="streams.jsonl")
     args = ap.parse_args()
 
-    from vllm import LLM, SamplingParams
-    from transformers import AutoTokenizer
-    llm = LLM(model=args.model, gpu_memory_utilization=0.9)
-    tok = AutoTokenizer.from_pretrained(args.model)
-    sp = SamplingParams(temperature=0.0, max_tokens=512, seed=args.seed)
+    if args.hf:
+        import torch
+        from transformers import (AutoModelForCausalLM, AutoTokenizer)
+        tok = AutoTokenizer.from_pretrained(args.model)
+        tok.padding_side = "left"
+        if tok.pad_token is None:
+            tok.pad_token = tok.eos_token
+        _m = AutoModelForCausalLM.from_pretrained(
+            args.model, torch_dtype=torch.bfloat16, device_map="auto")
+        _m.eval()
+
+        def chat_hf(msgs):
+            prompts = [tok.apply_chat_template(
+                [{"role": "user", "content": b}],
+                tokenize=False, add_generation_prompt=True) for b in msgs]
+            enc = tok(prompts, return_tensors="pt", padding=True,
+                      truncation=True).to(_m.device)
+            with torch.no_grad():
+                out = _m.generate(**enc, max_new_tokens=512,
+                                  do_sample=False,
+                                  pad_token_id=tok.pad_token_id)
+            return [tok.decode(o[enc["input_ids"].shape[1]:],
+                               skip_special_tokens=True).strip()
+                    for o in out]
+
+        chat_fn = lambda _llm, _tok, _sp, bodies: chat_hf(bodies)
+        llm = sp = None
+    else:
+        from vllm import LLM, SamplingParams
+        from transformers import AutoTokenizer
+        llm = LLM(model=args.model, gpu_memory_utilization=0.9)
+        tok = AutoTokenizer.from_pretrained(args.model)
+        sp = SamplingParams(temperature=0.0, max_tokens=512, seed=args.seed)
+        chat_fn = chat
 
     rows = []
     if args.mode == "single":
@@ -60,7 +91,7 @@ def main():
             jobs = jobs[:args.limit]
         bodies = [REWRITE_TEMPLATE.format(instruction=p["instruction"],
                                           source=s["text"]) for s, p in jobs]
-        outs = chat(llm, tok, sp, bodies)
+        outs = chat_fn(llm, tok, sp, bodies)
         for (s, p), o in zip(jobs, outs):
             rows.append(dict(experiment="l2_baselines", arm="ar_rewrite",
                              source_id=s["id"], pair_id=p["id"], tier=p["tier"],
@@ -77,7 +108,7 @@ def main():
                 body = (GEN_TEMPLATE.format(instruction=instr) if prev is None
                         else REWRITE_TEMPLATE.format(instruction=instr,
                                                      source=prev))
-                out = chat(llm, tok, sp, [body])[0]
+                out = chat_fn(llm, tok, sp, [body])[0]
                 dist = 0.0 if prev is None else 1.0 - difflib.SequenceMatcher(
                     None, prev, out).ratio()
                 total_dist += dist

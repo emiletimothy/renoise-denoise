@@ -10,7 +10,7 @@ Writes <out>.metrics.jsonl (all rows w/ metrics) and <out>.summary.json
 (grouped means by arm/s/tier).
 
 Usage:
-    python -m experiments.evaluate --rows results/l1.jsonl \
+    python -m experiments.evaluate --rows results/language/l1.jsonl \
         --bertscore --ppl-model Qwen/Qwen2.5-0.5B
 """
 
