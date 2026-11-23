@@ -1,0 +1,9 @@
+# image RD (FLUX.1-dev); tested with python 3.12, torch 2.9, diffusers 0.37.0, transformers 4.56.1
+torch>=2.5
+diffusers==0.37.0
+transformers>=4.56,<5
+sentencepiece
+protobuf
+lpips==0.1.4
+numpy
+pillow

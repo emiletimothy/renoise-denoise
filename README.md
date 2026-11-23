@@ -21,6 +21,7 @@ Three instantiations, one mechanism:
 | language | **erasure** — Bernoulli remask w.p. `1−s` | LLaDA-8B masked diffusion | `rdlang/` |
 | video | **Gaussian** on VAE latents — schedule truncation | LTX-Video 2B distilled | `rdvideo/` |
 | robot policy | **Gaussian** on the action-chunk tail | Diffusion Policy (PushT) | `experiments/r1_*` |
+| image | **Gaussian** on VAE latents, mixed at exactly `s` | FLUX.1-dev | `rdimage/` |
 
 ## Layout
 
@@ -30,6 +31,10 @@ rdlang/                 # LLaDA erasure-channel RD
   rd_generate.py        #   rd_update(): [prompt | renoised src] -> denoise
   llada_generate.py     #   vendored sampler helpers (ML-GSAI/LLaDA)
   models.py, io.py, metrics.py, judge.py
+rdimage/
+  flux_rd.py            # FLUX wrapper: generate / rd_edit / swap_edit, Euler
+                        # loop identical to FluxPipeline's
+  metrics.py            # CLIP-T, LPIPS, DINOv2 distance to the source
 rdvideo/
   ltx_rd.py             # LTX wrapper: rd_edit / swap_edit / field_edit /
                         # generate — renoise at exact sigma via a
@@ -44,6 +49,9 @@ experiments/
   v2_sequential.py      # video: sequential prompt updates
   v3_field.py           # video: per-segment conditioning "noise field"
   r1_pusht_demo.py      # robot: disturbance -> replan vs RD s-sweep
+  i1_edit.py            # image: one edit at chosen s
+  i1_rd_curve.py        # image: s-sweep + regen + naive-swap arm
+  i1_analyze.py         # image: curve over s, edit onset, Algorithm 2 s*
   evaluate.py           # post-hoc metrics + judge
   report.py             # self-contained HTML report (tabs: video/lang/robot)
 data/                   # sources, condition pairs, update streams
@@ -62,6 +70,23 @@ scripts/                # sbatch runners (lang / video / robot) + env setup
 | regen baseline | `s=0` routes to fresh generation |
 | per-segment noise field | V3 `ConditioningItem` strengths (prefix≈1, suffix=s) |
 | bounded update cost | NFE/step counts + wall-clock logged per row |
+
+## Images
+
+FLUX.1-dev, 512 px, 28-step schedule, guidance 3.5. Here `s` is the noise level of
+Algorithm 1: `y = (1-s)·x + s·ε`, `s=0` keeps the source and `s=1` regenerates.
+Sources are generated under `c` (seed 8), so `x ~ p_c` with no VAE round trip.
+Needs access to the gated FLUX.1-dev weights and a 40 GB GPU.
+
+```bash
+pip install -r requirements-image.txt
+python -m experiments.i1_edit --s 0.8 0.85 0.94     # house cat -> tiger
+python -m experiments.i1_rd_curve --out results/i1.jsonl --image-dir results/i1_images
+python -m experiments.i1_analyze --in 'results/i1*.jsonl'
+```
+
+`i1_rd_curve` covers the 39 pairs in `data/image_pairs.jsonl` (4 tiers, 21 sources) at 14
+noise levels and three renoising seeds; shard it with `--shard/--num-shards`.
 
 ## Running on Phoenix (PACE)
 
