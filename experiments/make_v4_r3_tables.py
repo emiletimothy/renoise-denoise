@@ -1,6 +1,6 @@
 """Paper tables/curve: V4 video metrics with NFE, and r3b robot success tables.
 
-    /tmp/framesenv/bin/python -m experiments.make_v4_r3_tables
+    python -m experiments.make_v4_r3_tables
 
 Writes results/paper/tables/{t_video_metrics.tex, t_robot_longchunk.tex,
 t_robot_budget.tex} and results/paper/figures/V4_clip_vs_lpips.{pdf,png}.
@@ -146,7 +146,7 @@ def robots():
     # long-chunk
     lines = []
     for env, name in (("pusht", "PushT"), ("lift", "Lift")):
-        R = load(os.path.join(ROOT, "r3b", f"longchunk_{env}_shard*.jsonl"))
+        R = load(os.path.join(ROOT, "robotics", "r3b", f"longchunk_{env}_shard*.jsonl"))
         g = collections.defaultdict(list)
         for r in R:
             g[r["arm"]].append(r)
@@ -189,7 +189,7 @@ Arm & NFE & Success & Coverage / time-to-lift \\
     B = [7.0, 10.0, 20.0]
     lines = []
     for env, name in (("pusht", "PushT"), ("lift", "Lift")):
-        R = load(os.path.join(ROOT, "r3b", f"budget_{env}_shard*.jsonl"))
+        R = load(os.path.join(ROOT, "robotics", "r3b", f"budget_{env}_shard*.jsonl"))
         g = collections.defaultdict(list)
         for r in R:
             g[(r["arm"], r["budget"])].append(r)

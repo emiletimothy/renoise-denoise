@@ -10,7 +10,7 @@ Outputs per pair_id:
   results/paper/figures/lang_examples/<pair_id>.png
   results/paper/figures/lang_examples/README.md
 
-    /tmp/framesenv/bin/python -m experiments.make_lang_examples
+    python -m experiments.make_lang_examples
 """
 
 import difflib

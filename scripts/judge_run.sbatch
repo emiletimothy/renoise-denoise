@@ -1,31 +1,30 @@
 #!/bin/bash
 #SBATCH -J judge
-#SBATCH -A gts-gbrand7
-#SBATCH -p gpu-a100
-#SBATCH --gres=gpu:a100:1
+#SBATCH --gres=gpu:1
 #SBATCH -c 8
 #SBATCH --mem=96G
-#SBATCH --constraint=A100-80GB
 #SBATCH -t 8:00:00
-#SBATCH -o /storage/home/hcoda1/2/eanand6/OnlineFlowMatching/logs/%x-%j.out
+#SBATCH -o logs/%x-%j.out
 
 # JOBS: space-separated task::rows::out[:seed_filter] specs, e.g.
 #   JOBS="score::results/language/rd_sweep_uniform/l1v_s0.jsonl::results/language/judge_dropped/l1v_judge_s0.jsonl::0"
 # BACKEND=hf uses .venv + rdlang.judge_hf (transformers, default 7B);
-# BACKEND=vllm uses ofm_vllm_venv + rdlang.judge (32B default).
+# BACKEND=vllm uses $RD_SCRATCH/rd_vllm_venv (created on first use) + rdlang.judge (32B default).
 set -e
-module load python/3.11.9
-cd /storage/home/hcoda1/2/eanand6/OnlineFlowMatching
-export HF_HOME=${HF_HOME:-/storage/scratch1/2/eanand6/hf_cache}
+source scripts/env.sh
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
-export TOKENIZERS_PARALLELISM=false HF_HUB_DISABLE_XET=1
 
 if [ "${BACKEND:-hf}" = "vllm" ]; then
-  source /storage/scratch1/2/eanand6/ofm_vllm_venv/bin/activate
+  VENV="$RD_SCRATCH/rd_vllm_venv"
+  [ -f "$VENV/bin/activate" ] || "$PY311" -m venv "$VENV"
+  source "$VENV/bin/activate"
+  python -c "import vllm" 2>/dev/null || {
+    pip install -q -U pip
+    pip install -q "vllm==0.11.0" "transformers>=4.57"
+  }
   MOD=rdlang.judge
   DEFMODEL=Qwen/Qwen2.5-32B-Instruct
 else
-  module load python-venv/1.0 2>/dev/null || true
   source .venv/bin/activate
   MOD=rdlang.judge_hf
   DEFMODEL=Qwen/Qwen2.5-7B-Instruct

@@ -3,7 +3,7 @@
   longchunk_{lift,pusht}.png : success + paired delta vs reaction NFE
   budget_{lift,pusht}.png    : success + paired delta vs NFE/step budget
 
-    /tmp/figenv2/bin/python -m experiments.make_r3_figures
+    python -m experiments.make_r3_figures
 """
 
 import os

@@ -7,7 +7,7 @@ after action k+1; disturb() runs before action index d, so frame d is
 the first post-disturbance frame; the reaction plan is issued at
 d + react_delay).
 
-    /tmp/framesenv/bin/python -m experiments.make_robot_frames
+    python -m experiments.make_robot_frames
 """
 
 import glob
@@ -31,9 +31,9 @@ missing = []
 def load_rows(exp, env):
     rows = []
     for p in sorted(glob.glob(
-            os.path.join(ROOT, "r3b", f"{exp}_{env}_shard*.jsonl"))) + \
+            os.path.join(ROOT, "robotics", "r3b", f"{exp}_{env}_shard*.jsonl"))) + \
             sorted(glob.glob(
-                os.path.join(ROOT, "r3b_vid",
+                os.path.join(ROOT, "robotics", "r3b_vid",
                              f"{exp}_{env}_shard*.jsonl"))):
         rows += [json.loads(l) for l in open(p)]
     return rows
@@ -91,12 +91,12 @@ def build(fig_name, exp, env, seed, arms, rows_by, delay):
         if exp == "longchunk":
             vid = (f"figures/demo/longchunk_{env}_seed{seed}_{arm}.mp4"
                    if seed == 100019 else
-                   f"r3b/media/longchunk_{env}_seed{seed}_{arm}.mp4")
+                   f"robotics/r3b/media/longchunk_{env}_seed{seed}_{arm}.mp4")
         else:
             b = int(r["budget"]) if r["budget"] else None
-            vid = (f"r3b/media/budget_{env}_seed{seed}_b{b}_{arm}.mp4"
+            vid = (f"robotics/r3b/media/budget_{env}_seed{seed}_b{b}_{arm}.mp4"
                    if arm != "vanilla" else
-                   f"r3b/media/budget_{env}_seed{seed}_vanilla.mp4")
+                   f"robotics/r3b/media/budget_{env}_seed{seed}_vanilla.mp4")
         vp = os.path.join(ROOT, vid)
         if not os.path.exists(vp):
             missing.append(vp)

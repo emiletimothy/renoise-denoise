@@ -16,7 +16,7 @@ def main():
     ap.add_argument("--s", type=float, nargs="+", default=[0.85], help="noise levels, 1 = regenerate")
     ap.add_argument("--seed", type=int, default=8, help="source seed")
     ap.add_argument("--renoise-seed", type=int, default=8)
-    ap.add_argument("--out-dir", default="results/i1_edit")
+    ap.add_argument("--out-dir", default="results/image/i1_edit")
     ap.add_argument("--size", type=int, default=512)
     ap.add_argument("--steps", type=int, default=28)
     ap.add_argument("--guidance", type=float, default=3.5)

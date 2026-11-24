@@ -1,6 +1,6 @@
 """Paper tables/figure from the video_metrics2 outputs.
 
-    /tmp/framesenv/bin/python -m experiments.make_video_extra
+    python -m experiments.make_video_extra
 
 Writes results/paper/tables/{t_video_metrics2, t_video_swap, t_video_window,
 t_video_stream}.tex and results/paper/figures/V4_rd_vs_swap.{pdf,png}.

@@ -9,7 +9,7 @@ to sigma, then c'). Sources are generated under c, so X ~ p_c with no VAE round 
 rd rows also log Algorithm 2's probes g and F_hat (one extra NFE under c), which
 experiments/i1_analyze.py turns into s*.
 
-    python -m experiments.i1_rd_curve --out results/i1.jsonl --image-dir results/i1_images
+    python -m experiments.i1_rd_curve --out results/i1.jsonl --image-dir results/image/i1
 """
 
 import argparse
@@ -34,7 +34,7 @@ def main():
     ap.add_argument("--pairs", default=data_path("image_pairs.jsonl"))
     ap.add_argument("--sources", default=data_path("image_sources.jsonl"))
     ap.add_argument("--out", default="results/i1.jsonl")
-    ap.add_argument("--image-dir", default="results/i1_images")
+    ap.add_argument("--image-dir", default="results/image/i1")
     ap.add_argument("--s-list", default=S_GRID)
     ap.add_argument("--swap-at", default="1,0.9,0.75,0.5")
     ap.add_argument("--seeds", default="8,16,67", help="renoising seeds")

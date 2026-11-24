@@ -1,6 +1,6 @@
 """Language paper table/figure: uniform vs confidence-ranked erasure + perplexity.
 
-    /tmp/framesenv/bin/python -m experiments.make_lang_ablation
+    python -m experiments.make_lang_ablation
 
 Inputs: results/paper/lang_metrics.jsonl (uniform, l1v), results/language/rd_sweep_confidence/l1c_metrics.jsonl
 (confidence, l1c), results/language/rd_sweep_uniform/perplexity/l1v_ppl_s*.metrics.jsonl (Qwen2.5-0.5B perplexity).

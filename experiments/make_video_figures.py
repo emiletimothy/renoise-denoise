@@ -5,7 +5,7 @@ For each chosen (source, pair):
      rows = frames {5%, 50%, 95%} — the continuum visualized.
   2. triptych MP4: [source | rd s=0.5 | regen s=0] hstacked, synced.
 
-    /tmp/figenv/bin/python -m experiments.make_video_figures \
+    python -m experiments.make_video_figures \
         --results results --out results/figures
 """
 

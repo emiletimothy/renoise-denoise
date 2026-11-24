@@ -4,8 +4,8 @@ Language rows (output_text) get source-vs-output cards with word-level diff
 highlighting; video rows (video_path) get inline players grouped with their
 source clip.
 
-    python -m experiments.report --results results --out results/report.html
-    open results/report.html     # or: python -m http.server and browse
+    python -m experiments.report --results results --out results/report_full.html
+    open results/report_full.html     # or: python -m http.server and browse
 """
 
 import argparse
@@ -317,8 +317,8 @@ def main():
             r = json.loads(line)
             source_map[r["source_id"]] = r["path"]
 
-    files = [os.path.join(root, f) for f in sorted(os.listdir(root))
-             if f.endswith(".jsonl")]
+    files = sorted(glob.glob(os.path.join(root, "**", "*.jsonl"),
+                            recursive=True))
     lang_groups, vid_groups = {}, {}
     for fp in files:
         for line in open(fp):
@@ -326,6 +326,8 @@ def main():
             if not line:
                 continue
             r = json.loads(line)
+            if r.get("experiment") is None:
+                continue
             # dedupe: repeated identical jobs append the same row
             g = vid_groups if r.get("video_path") else lang_groups
             bucket = g.setdefault(

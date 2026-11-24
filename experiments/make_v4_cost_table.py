@@ -1,6 +1,6 @@
 """Cost of Algorithm 2 (with/without early stop) in NFE and seconds.
 
-    /tmp/plotenv/bin/python -m experiments.make_v4_cost_table
+    python -m experiments.make_v4_cost_table
 
 Inputs: results/v4_cost_main.jsonl (exact offline replay, experiments.v4_cost)
 and results/v4_timing_<gpu>.jsonl (experiments.v4_timing). Seconds use median

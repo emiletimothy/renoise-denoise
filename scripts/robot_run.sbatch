@@ -1,25 +1,22 @@
 #!/bin/bash
 #SBATCH -J rd_robot
-#SBATCH -A gts-gbrand7
-#SBATCH -p gpu-a100
-#SBATCH --gres=gpu:a100:1
+#SBATCH --gres=gpu:1
 #SBATCH -c 4
 #SBATCH --mem=32G
 #SBATCH -t 1:00:00
-#SBATCH -o /storage/home/hcoda1/2/eanand6/OnlineFlowMatching/logs/%x-%j.out
+#SBATCH -o logs/%x-%j.out
 
 # PushT robot demos. Usage:
 #   sbatch --export=ALL,ARGS="--ckpt ckpt/pusht.ckpt --out results/robotics/r1/r1_demo" scripts/robot_run.sbatch
 set -e
-module load python/3.11.9 python-venv/1.0
-cd /storage/home/hcoda1/2/eanand6/OnlineFlowMatching
+source scripts/env.sh
 
 # bootstrap robot env inside the job (login nodes kill heavy procs).
-# python-venv/1.0 gives py3.8 -- needed for gym==0.21.
-if [ ! -f /storage/scratch1/2/eanand6/ofm_robot_venv/bin/activate ]; then
-  python3 -m venv /storage/scratch1/2/eanand6/ofm_robot_venv
+# gym==0.21 needs Python 3.8 ($PY38).
+if [ ! -f "$RD_SCRATCH/rd_robot_venv/bin/activate" ]; then
+  "$PY38" -m venv "$RD_SCRATCH/rd_robot_venv"
 fi
-ln -sfn /storage/scratch1/2/eanand6/ofm_robot_venv .venv-robot
+ln -sfn "$RD_SCRATCH/rd_robot_venv" .venv-robot
 source .venv-robot/bin/activate
 python -c "import diffusion_policy, pandas, matplotlib" 2>/dev/null || {
   pip install -q "pip<24.1" "setuptools<66" "wheel<0.40"  # gym==0.21 needs old toolchain
@@ -67,7 +64,7 @@ if [[ "$ARGS" == *"--env lift"* ]]; then
     pip install -q robomimic==0.2.0
   }
   # this mujoco-py picks its GL shim via nvidia-smi/Ubuntu-dir detection,
-  # which cannot succeed on these RHEL nodes -> force the EGL GPU builder
+  # which fails on RHEL-based nodes -> force the EGL GPU builder
   # before the first import (osmesa headers don't exist here)
   BP=$(find "$VIRTUAL_ENV" -name builder.py -path "*mujoco_py*" | head -1)
   if [ -n "$BP" ]; then
@@ -85,8 +82,7 @@ if [[ "$ARGS" == *"--env lift"* ]]; then
   fi
 fi
 
-export HF_HOME=${HF_HOME:-/storage/scratch1/2/eanand6/hf_cache}
-export TOKENIZERS_PARALLELISM=false SDL_VIDEODRIVER=dummy MPLBACKEND=Agg
+export SDL_VIDEODRIVER=dummy MPLBACKEND=Agg
 
 # array jobs auto-shard the (seed, impulse) product; the shard index is
 # relative to SLURM_ARRAY_TASK_MIN (0/1 when not an array job)

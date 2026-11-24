@@ -9,7 +9,7 @@ For each curated (source, pair):
 
 Needs numpy + PIL + imageio-ffmpeg:
 
-    /private/tmp/figenv/bin/python -m experiments.make_demo_media
+    python -m experiments.make_demo_media
 """
 
 import os

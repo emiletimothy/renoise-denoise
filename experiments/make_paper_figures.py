@@ -5,7 +5,7 @@ Reads:  results/paper/{lang_metrics,video_metrics}.jsonl,
 Writes: results/paper/figures/*.{pdf,png}, results/paper/tables/*.tex,
         results/paper.html
 
-    /tmp/figenv2/bin/python -m experiments.make_paper_figures
+    python -m experiments.make_paper_figures
 """
 
 import glob
@@ -75,7 +75,7 @@ def save(fig, name):
 
 
 def f_R1():
-    rows = r3load(ROOT + "/r3b", "longchunk", "lift")
+    rows = r3load(ROOT + "/robotics/r3b", "longchunk", "lift")
     by = defaultdict(dict)
     for r in rows:
         by[r["seed"]][r["arm"]] = r
@@ -117,7 +117,7 @@ def f_R1():
 
 
 def f_R2():
-    rows = r3load(ROOT + "/r3b", "budget", "lift")
+    rows = r3load(ROOT + "/robotics/r3b", "budget", "lift")
     van = [r for r in rows if r["arm"] == "vanilla"]
     by = defaultdict(dict)
     for r in rows:
@@ -262,7 +262,7 @@ def tex_escape(s):
 
 
 def t_R1():
-    rows = r3load(ROOT + "/r3b", "longchunk", "lift")
+    rows = r3load(ROOT + "/robotics/r3b", "longchunk", "lift")
     by = defaultdict(dict)
     for r in rows:
         by[r["seed"]][r["arm"]] = r
@@ -292,7 +292,7 @@ def t_R1():
 
 
 def t_R2():
-    rows = r3load(ROOT + "/r3b", "budget", "lift")
+    rows = r3load(ROOT + "/robotics/r3b", "budget", "lift")
     by = defaultdict(dict)
     for r in rows:
         if r["budget"] is not None:

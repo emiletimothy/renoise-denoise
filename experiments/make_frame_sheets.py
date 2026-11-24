@@ -1,7 +1,7 @@
 """Static frame contact-sheet page: results/frames/*.jpg +
 results/video_frames.html.
 
-    /tmp/framesenv/bin/python -m experiments.make_frame_sheets
+    python -m experiments.make_frame_sheets
 """
 
 import glob

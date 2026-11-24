@@ -1,9 +1,11 @@
 # artifacts
 logs/
 ckpt/
+.cache/
+third_party/
 
 # environments
-.venv*/
+.venv*
 __pycache__/
 *.pyc
 .DS_Store

@@ -1,13 +1,12 @@
 #!/bin/bash
-# Environment setup on Phoenix. NOTE: home dir quota is 20GB — the venv lives
-# on scratch and .venv is a symlink to it.
+# Language environment (Python 3.8, transformers 4.38). The venv lives under
+# $RD_SCRATCH (see scripts/env.sh) and .venv is a symlink to it.
 set -e
-cd "$(dirname "$0")/.."
+source "$(dirname "$0")/env.sh"
 
-VENV=/storage/scratch1/2/eanand6/ofm_venv
-module load python/3.11.9 python-venv/1.0
+VENV="$RD_SCRATCH/rd_venv"
 if [ ! -d "$VENV" ]; then
-  python3 -m venv "$VENV"
+  "$PY38" -m venv "$VENV"
   ln -sfn "$VENV" .venv
   source .venv/bin/activate
   pip install -q -U pip
@@ -17,8 +16,4 @@ else
   source .venv/bin/activate
 fi
 
-export HF_HOME=${HF_HOME:-/storage/scratch1/2/eanand6/hf_cache}
-mkdir -p "$HF_HOME"
-export TOKENIZERS_PARALLELISM=false
-export HF_HUB_DISABLE_XET=1
 echo "env ready"

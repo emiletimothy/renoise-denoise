@@ -141,7 +141,7 @@ def video_card(root, src, pair, title, takeaway):
 def lang_cards(results):
     want = {(s, p): (t, k) for s, p, t, k in L1_CARDS}
     rows = {}
-    for r in load_jsonl(os.path.join(results, "l1_s*.jsonl")):
+    for r in load_jsonl(os.path.join(results, "language", "rd_sweep_uniform_rerun", "l1_s*.jsonl")):
         if r.get("experiment") != "l1_rd_curve" or r.get("seed") != 0:
             continue
         key = (r.get("source_id"), r.get("pair_id"))
@@ -190,7 +190,7 @@ def lang_cards(results):
 
 
 def l3_card(results):
-    rows = [r for r in load_jsonl(os.path.join(results, "l3_shard*.jsonl"))
+    rows = [r for r in load_jsonl(os.path.join(results, "language", "streams", "v1_rd_s0.5_old_regen", "l3_shard*.jsonl"))
             if r.get("experiment") == "l3_sequential"
             and r.get("stream_id") == "stream_review_01"
             and r.get("s") == 0.5 and r.get("seed") == 0]
