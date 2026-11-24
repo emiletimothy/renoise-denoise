@@ -4,7 +4,7 @@ Top-level `*.jsonl`/`*.csv`/`*.json` are metric and result tables; `figures/`,
 `frames/` and `paper/` hold generated media and the paper bundle.
 
 ## video/
-- `sources/` — the 8 source clips generated once (`v0_gen_sources`).
+- `sources/` — the 7 source clips generated once (`v0_gen_sources`).
 - `v1/` — V1 RD curve: one edit per pair across the renoising grid + swap arm.
 - `v2/` — V2 sequential streams (incremental prompts; see v2b for the fixed run).
 - `v2b/` — V2 rerun with accumulated prompts: RD at sigma 0.975 + regen.
@@ -17,6 +17,10 @@ Top-level `*.jsonl`/`*.csv`/`*.json` are metric and result tables; `figures/`,
 - `v5swap/` — V5 conditioning-swap baseline on the 15 main pairs (fixed swap).
 - `v5swapn/` — V5 conditioning-swap baseline on the 9 near-field pairs.
 - `fix_smoke/` — RD/swap correctness smoke outputs (sigma alignment, identity, trajectory).
+
+## image/
+Image runs write here: `i1/` (`src/`, `out/`, `swap/`) from `experiments.i1_rd_curve`, with rows in
+top-level `i1*.jsonl`, and `i1_edit/` from `experiments.i1_edit`.
 
 ## robotics/
 - `r1/` — pre-fix r1 demos/sweeps (PushT/BlockPush/Lift RD demos; kept for history).
@@ -37,5 +41,3 @@ Top-level `*.jsonl`/`*.csv`/`*.json` are metric and result tables; `figures/`,
 - `streams/regen_fixed/` — corrected regen arm for the streams task.
 - `streams/ar_rewrite/` — AR sequential-update baseline, `l3_ar`.
 - `judge_dropped/` — LLM-judge outputs dropped from the paper.
-- `l2_baselines/` — l2 baseline task outputs.
-- `l4_optimal_s/` — l4 optimal-s task outputs.
