@@ -1,6 +1,6 @@
 # Just Add Noise: Renoise-Denoise is a Universal Primitive for Generative Control
 
-Code, data and logged results for the paper (anonymous submission).
+Code, data and logged results 
 
 When the condition of a generated sample changes from `c` to `c′`, **renoise–denoise (RD)** pushes the
 current sample `x` back to noise level `s` with the model's own forward process and denoises it again
