@@ -253,6 +253,7 @@ scripts accept either separator).
 
 If this work was helpful in your research, please consider citing the paper: 
 
+```
 @misc{anand2026justaddnoiserenoisedenoise,
       title={Just Add Noise: Renoise-Denoise is a Universal Primitive for Generative Control}, 
       author={Emile Anand and Sarah Liaw and Richard Hoffmann and Jan van den Brand and Jacob Abernethy},
@@ -262,6 +263,7 @@ If this work was helpful in your research, please consider citing the paper:
       primaryClass={cs.LG},
       url={https://arxiv.org/abs/2612.11776}, 
 }
+```
 
 
 
