@@ -1,7 +1,5 @@
 # Just Add Noise: Renoise-Denoise is a Universal Primitive for Generative Control
 
-Code, data and logged results 
-
 When the condition of a generated sample changes from `c` to `c′`, **renoise–denoise (RD)** pushes the
 current sample `x` back to noise level `s` with the model's own forward process and denoises it again
 under `c′`. `s = 0` keeps `x` and `s = 1` regenerates from scratch. The levels in between trade
@@ -250,3 +248,21 @@ scripts accept either separator).
 - `rdlang/llada_generate.py`, `rdlang/llada_likelihood.py`: adapted from the LLaDA reference implementation.
 - Diffusion Policy is cloned into `external_diffusion_policy/` (see [Robot policy](#robot-policy)).
 - Model weights are distributed under their own licenses.
+
+
+
+If this work was helpful in your research, please consider citing the paper: 
+
+@misc{anand2026justaddnoiserenoisedenoise,
+      title={Just Add Noise: Renoise-Denoise is a Universal Primitive for Generative Control}, 
+      author={Emile Anand and Sarah Liaw and Richard Hoffmann and Jan van den Brand and Jacob Abernethy},
+      year={2026},
+      eprint={2612.11776},
+      archivePrefix={arXiv},
+      primaryClass={cs.LG},
+      url={https://arxiv.org/abs/2612.11776}, 
+}
+
+
+
+
